@@ -1,0 +1,3 @@
+mbauniform.duckdns.org {
+    reverse_proxy mbauniform-app:80
+}
