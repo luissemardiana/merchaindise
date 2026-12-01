@@ -100,7 +100,7 @@ class StorefrontController extends Controller
 
         session(['cart' => $cart]);
 
-        return redirect()->route('cart')->with('success', 'Produk ditambahkan ke keranjang.');
+        return redirect()->route('cart');
     }
 
     public function updateCart(Request $request)
@@ -121,7 +121,7 @@ class StorefrontController extends Controller
 
         session(['cart' => $cart]);
 
-        return redirect()->route('cart')->with('success', 'Keranjang diperbarui.');
+        return redirect()->route('cart');
     }
 
     public function removeCartItem(string $key)
@@ -130,7 +130,7 @@ class StorefrontController extends Controller
         unset($cart[$key]);
         session(['cart' => $cart]);
 
-        return redirect()->route('cart')->with('success', 'Item dihapus dari keranjang.');
+        return redirect()->route('cart');
     }
 
     public function checkout()

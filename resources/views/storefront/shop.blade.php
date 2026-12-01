@@ -3,47 +3,68 @@
 @section('title', 'Koleksi')
 
 @section('content')
-<main class="max-w-6xl mx-auto px-6 py-12">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
-            <p class="text-xs uppercase tracking-widest text-[#c8a96b] font-semibold">TRIWEAR CATALOG</p>
-            <h1 class="serif text-4xl font-bold mt-1">Semua Koleksi</h1>
-        </div>
-        <div class="flex flex-wrap gap-2">
-            <a href="{{ route('shop') }}" class="px-4 py-2 text-sm border {{ !$activeCategory ? 'bg-[#101b35] text-white border-[#101b35]' : 'bg-white border-gray-200' }}">Semua</a>
+<main class="tw-page-wrap">
+    <section class="tw-page-banner tw-reveal" aria-labelledby="shop-title">
+        <h1 id="shop-title">Koleksi MBAUNIFORM</h1>
+        <p>Pilih jaket, batik angkatan, atau kaos harian dengan panduan ukuran yang jelas.</p>
+
+        <div class="tw-filter-row" role="navigation" aria-label="Filter kategori">
+            <a href="{{ route('shop') }}" class="tw-filter-pill {{ !$activeCategory ? 'is-active' : '' }}">Semua</a>
             @foreach($categories as $cat)
-                <a href="{{ route('shop', ['category' => $cat->slug]) }}" class="px-4 py-2 text-sm border {{ $activeCategory === $cat->slug ? 'bg-[#101b35] text-white border-[#101b35]' : 'bg-white border-gray-200' }}">
+                <a href="{{ route('shop', ['category' => $cat->slug]) }}" class="tw-filter-pill {{ $activeCategory === $cat->slug ? 'is-active' : '' }}">
                     {{ $cat->name }}
                 </a>
             @endforeach
         </div>
-    </div>
+    </section>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        @foreach($products as $p)
-            @php
-                $img = $p->slug === 'varsity-triwear-26'
-                    ? asset('assets/images/hmp-ugm-work-jacket.png')
-                    : ($p->images->first()?->image_url ?? '');
-            @endphp
-            <article class="bg-white border border-gray-200 overflow-hidden flex flex-col">
-                <a href="{{ route('product', $p->slug) }}" class="block aspect-[4/5] bg-gray-100 overflow-hidden">
-                    @if($img)
-                        <img src="{{ $img }}" alt="{{ $p->name }}" class="w-full h-full object-cover hover:scale-105 transition">
-                    @endif
-                </a>
-                <div class="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                        <p class="text-xs uppercase tracking-wider text-gray-500">{{ $p->category?->name }}</p>
-                        <h2 class="serif text-xl font-bold mt-1">{{ $p->name }}</h2>
+    @if($products->isEmpty())
+        <div class="tw-empty-state" style="background:#ffffff;border:1px solid var(--tw-border);border-radius:18px;">
+            <p>Belum ada produk di kategori ini.</p>
+            <a href="{{ route('shop') }}" class="tw-btn-dark">Lihat Semua Koleksi</a>
+        </div>
+    @else
+        <div class="tw-catalog-grid">
+            @foreach($products as $p)
+                @php
+                    $img = match ($p->slug) {
+                        'varsity-triwear-26' => asset('assets/images/hmp-ugm-work-jacket.png'),
+                        'batik-akademia' => asset('assets/images/batik-couple.png'),
+                        default => $p->images->first()?->image_url ?? asset('assets/images/custom-apparel.png'),
+                    };
+                    $displayName = match ($p->slug) {
+                        'varsity-triwear-26' => 'JaketMBA',
+                        'batik-akademia' => 'Batik Angkatan',
+                        'identity-heavy-tee' => 'KaosMBA',
+                        default => $p->name,
+                    };
+                @endphp
+                <article class="tw-catalog-card">
+                    <a href="{{ route('product', $p->slug) }}" class="tw-catalog-media">
+                        <img
+                            src="{{ $img }}"
+                            alt="{{ $displayName }}"
+                            width="640"
+                            height="672"
+                            @if($loop->first) fetchpriority="high" @else loading="lazy" @endif
+                        >
+                    </a>
+                    <div class="tw-catalog-body">
+                        <div>
+                            <p class="tw-catalog-cat">{{ $p->category?->name ?? 'Koleksi' }}</p>
+                            <h2 class="tw-catalog-title">{{ $displayName }}</h2>
+                            @if($p->material)
+                                <p class="tw-catalog-desc">{{ $p->material }}</p>
+                            @endif
+                        </div>
+                        <div class="tw-catalog-foot">
+                            <strong class="tw-catalog-price">Rp {{ number_format((float) $p->price, 0, ',', '.') }}</strong>
+                            <a href="{{ route('product', $p->slug) }}" class="tw-btn-sm">Detail</a>
+                        </div>
                     </div>
-                    <div class="mt-4 flex items-center justify-between">
-                        <strong class="text-base">Rp {{ number_format((float)$p->price, 0, ',', '.') }}</strong>
-                        <a href="{{ route('product', $p->slug) }}" class="px-3 py-1.5 bg-[#101b35] text-white text-xs uppercase tracking-wider">Detail</a>
-                    </div>
-                </div>
-            </article>
-        @endforeach
-    </div>
+                </article>
+            @endforeach
+        </div>
+    @endif
 </main>
 @endsection

@@ -1,0 +1,41 @@
+services:
+  app:
+    build: .
+    container_name: triwear-app
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./storage/app/public:/var/www/html/storage/app/public
+    networks:
+      - default
+      - caddy
+
+  db:
+    image: mariadb:10.11
+    container_name: triwear-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE:-triwear}
+      MARIADB_USER: ${DB_USERNAME:-triwear}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - triwear-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - default
+
+volumes:
+  triwear-db-data:
+
+networks:
+  caddy:
+    external: true
+    name: n8n_default

@@ -27,7 +27,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->brandName('TRIWEAR Admin')
+            ->brandName('MBAUNIFORM Admin')
             ->login()
             ->colors([
                 'primary' => Color::Amber,

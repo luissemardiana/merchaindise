@@ -3,21 +3,63 @@
 @section('title', 'Custom Order')
 
 @section('content')
-<main class="max-w-3xl mx-auto px-6 py-12">
-    <p class="text-xs uppercase tracking-widest text-[#c8a96b] font-semibold">FOR YOUR COLLECTIVE</p>
-    <h1 class="serif text-4xl font-bold mt-1 mb-4">Custom Apparel Order</h1>
-    <p class="text-gray-600 mb-8">Konsultasikan kebutuhan jaket himpunan, batik angkatan, atau kaos acara organisasimu langsung dengan tim kami.</p>
+<main class="tw-page-wrap">
+    <section class="tw-page-banner tw-reveal" aria-labelledby="custom-page-title">
+        <h1 id="custom-page-title">Custom Apparel Order</h1>
+        <p>Konsultasikan kebutuhan jaket himpunan, batik angkatan, atau kaos acara organisasimu langsung dengan tim kami.</p>
+    </section>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        @foreach(['jaket' => 'Custom Jaket', 'batik' => 'Custom Batik', 'kaos' => 'Custom Kaos'] as $key => $label)
+    @php
+        $customOptions = [
+            [
+                'key' => 'jaket',
+                'label' => 'Custom Jaket',
+                'desc' => 'Jaket kerja, varsity, atau outerwear organisasi dengan pilihan bahan dan bordir.',
+                'image' => asset('assets/images/hmp-ugm-work-jacket.png'),
+            ],
+            [
+                'key' => 'batik',
+                'label' => 'Custom Batik',
+                'desc' => 'Batik angkatan atau himpunan dengan motif dan potongan sesuai kebutuhan.',
+                'image' => asset('assets/images/batik-couple.png'),
+            ],
+            [
+                'key' => 'kaos',
+                'label' => 'Custom Kaos',
+                'desc' => 'Kaos kepanitiaan atau harian dengan sablon dan pilihan gramasi bahan.',
+                'image' => asset('assets/images/custom-apparel.png'),
+            ],
+        ];
+    @endphp
+
+    <div class="tw-catalog-grid">
+        @foreach($customOptions as $idx => $opt)
             @php
-                $msg = "Halo Admin TRIWEAR! Saya ingin konsultasi {$label}.";
+                $msg = "Halo Admin MBAUNIFORM! Saya ingin konsultasi {$opt['label']}.";
                 $wa = 'https://wa.me/' . rawurlencode($whatsappNumber) . '?text=' . rawurlencode($msg);
             @endphp
-            <a href="{{ $wa }}" target="_blank" rel="noopener" class="bg-white border border-gray-200 p-6 hover:border-[#c8a96b] transition block">
-                <h2 class="serif text-xl font-bold">{{ $label }}</h2>
-                <p class="text-xs text-gray-500 mt-2 uppercase tracking-wider">Chat WhatsApp &rarr;</p>
-            </a>
+            <article class="tw-catalog-card">
+                <a href="{{ $wa }}" target="_blank" rel="noopener" class="tw-catalog-media">
+                    <img
+                        src="{{ $opt['image'] }}"
+                        alt="{{ $opt['label'] }}"
+                        width="640"
+                        height="672"
+                        @if($idx === 0) fetchpriority="high" @else loading="lazy" @endif
+                    >
+                </a>
+                <div class="tw-catalog-body">
+                    <div>
+                        <p class="tw-catalog-cat">Custom Organisasi</p>
+                        <h2 class="tw-catalog-title">{{ $opt['label'] }}</h2>
+                        <p class="tw-catalog-desc">{{ $opt['desc'] }}</p>
+                    </div>
+                    <div class="tw-catalog-foot">
+                        <span style="font-size:0.85rem;font-weight:600;color:var(--tw-muted);">Konsultasi Gratis</span>
+                        <a href="{{ $wa }}" target="_blank" rel="noopener" class="tw-btn-sm">Chat WhatsApp</a>
+                    </div>
+                </div>
+            </article>
         @endforeach
     </div>
 </main>
