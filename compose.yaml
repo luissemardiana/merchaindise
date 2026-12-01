@@ -1,7 +1,7 @@
 services:
   app:
     build: .
-    container_name: triwear-app
+    container_name: mbauniform-app
     restart: unless-stopped
     env_file: .env
     depends_on:
@@ -15,15 +15,15 @@ services:
 
   db:
     image: mariadb:10.11
-    container_name: triwear-db
+    container_name: mbauniform-db
     restart: unless-stopped
     environment:
-      MARIADB_DATABASE: ${DB_DATABASE:-triwear}
-      MARIADB_USER: ${DB_USERNAME:-triwear}
+      MARIADB_DATABASE: ${DB_DATABASE:-mbauniform}
+      MARIADB_USER: ${DB_USERNAME:-mbauniform}
       MARIADB_PASSWORD: ${DB_PASSWORD}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
     volumes:
-      - triwear-db-data:/var/lib/mysql
+      - mbauniform-db-data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
@@ -33,7 +33,7 @@ services:
       - default
 
 volumes:
-  triwear-db-data:
+  mbauniform-db-data:
 
 networks:
   caddy:
