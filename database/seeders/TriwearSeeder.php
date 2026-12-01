@@ -23,7 +23,7 @@ class TriwearSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@triwear.test'],
             [
-                'name' => 'TRIWEAR Admin',
+                'name' => 'MBAUNIFORM Admin',
                 'password' => Hash::make('ChangeMe123!'),
                 'email_verified_at' => now(),
             ]
@@ -74,7 +74,7 @@ class TriwearSeeder extends Seeder
         $productsData = [
             [
                 'category_slug' => 'jaket',
-                'name' => 'Jaket HMP UGM',
+                'name' => 'JaketMBA',
                 'slug' => 'varsity-triwear-26',
                 'description' => 'Pre-order 1-5 November 2026. Model jaket resleting dengan kerah, warna blue navy, bahan superdenim dengan full furing, resleting depan berbahan logam, satu saku dada dengan resleting dan dua saku samping. Detail bordir berwarna putih. Tersedia dalam dua pilihan cutting: regular dan boxy.',
                 'material' => 'Blue navy superdenim dengan full furing',
@@ -99,7 +99,7 @@ class TriwearSeeder extends Seeder
             ],
             [
                 'category_slug' => 'batik',
-                'name' => 'Batik Akademia',
+                'name' => 'Batik Angkatan',
                 'slug' => 'batik-akademia',
                 'description' => 'Batik kontemporer dengan motif arsitektur kampus yang dirancang eksklusif.',
                 'material' => 'Katun primissima',
@@ -123,9 +123,9 @@ class TriwearSeeder extends Seeder
             ],
             [
                 'category_slug' => 'kaos',
-                'name' => 'Identity Heavy Tee',
+                'name' => 'KaosMBA',
                 'slug' => 'identity-heavy-tee',
-                'description' => 'Kaos heavyweight dengan siluet relaxed dan grafis TRIWEAR.',
+                'description' => 'Kaos heavyweight dengan siluet relaxed dan grafis MBAUNIFORM.',
                 'material' => 'Cotton combed 24s',
                 'price' => 185000,
                 'stock' => 70,
@@ -238,7 +238,7 @@ class TriwearSeeder extends Seeder
             ['account_number' => '1234567890'],
             [
                 'bank_name' => 'BCA',
-                'account_name' => 'TRIWEAR INDONESIA',
+                'account_name' => 'MBAUNIFORM INDONESIA',
                 'is_active' => true,
             ]
         );

@@ -3,59 +3,115 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>@yield('title', 'TRIWEAR') — TRIWEAR</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>@yield('title', 'MBAUNIFORM') | MBAUNIFORM</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&display=swap" rel="stylesheet">
+    @unless(request()->routeIs('home'))
+        <script src="https://cdn.tailwindcss.com"></script>
+    @endunless
+    <link rel="stylesheet" href="{{ asset('assets/css/triwear-landing.css') }}">
     @stack('styles')
 </head>
-<body class="bg-[#f5f6f8] text-[#101b35]">
-    <div class="announcement"><span>PRE-ORDER CAMPUS COLLECTION — Pesan sekarang, tampilkan identitasmu.</span></div>
+<body class="tw-body @if(request()->routeIs('home')) tw-home-canvas @endif">
+    <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
 
     @php
         $cartCount = collect(session('cart', []))->sum('quantity');
     @endphp
 
-    <header class="site-header">
-        <a class="brand" href="{{ route('home') }}">TRI<span>WEAR</span></a>
-        <button class="mobile-menu" aria-label="Buka menu" data-menu-toggle><i data-lucide="menu"></i></button>
-        <nav data-nav>
-            <a href="{{ route('shop') }}">Shop</a>
-            <a href="{{ route('track') }}">Track Order</a>
-            <a href="{{ route('custom.order') }}">Custom</a>
-            <a class="cart-link" href="{{ route('cart') }}">
-                <i data-lucide="shopping-bag"></i>
-                <span>Cart</span>
-                <b id="cart-count">{{ $cartCount }}</b>
+    <header class="tw-header">
+        <div class="tw-header-inner">
+            <a class="tw-brand" href="{{ route('home') }}">
+                <span class="tw-brand-mark" aria-hidden="true"></span>
+                <span>MBAUNIFORM</span>
             </a>
-        </nav>
+
+            <nav class="tw-nav-pill" aria-label="Navigasi utama">
+                <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Beranda</a>
+                <a href="{{ route('shop') }}" @if(request()->routeIs('shop', 'product')) aria-current="page" @endif>Koleksi</a>
+                <a href="{{ route('custom.order') }}" @if(request()->routeIs('custom.order')) aria-current="page" @endif>Custom</a>
+            </nav>
+
+            <div class="tw-header-actions">
+                <a class="tw-cart-pill" href="{{ route('cart') }}" aria-label="Keranjang belanja, {{ $cartCount }} item">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <path d="M16 10a4 4 0 0 1-8 0"/>
+                    </svg>
+                    <span>Keranjang</span>
+                    <span class="tw-cart-count" id="cart-count">{{ $cartCount }}</span>
+                </a>
+                <button type="button" class="tw-menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer">
+                    <span>Menu</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="tw-mobile-drawer" id="mobile-drawer" hidden>
+            <nav aria-label="Navigasi mobile">
+                <a href="{{ route('home') }}">Beranda</a>
+                <a href="{{ route('shop') }}">Koleksi</a>
+                <a href="{{ route('custom.order') }}">Custom</a>
+            </nav>
+        </div>
     </header>
 
     @if(session('success'))
-        <div class="max-w-5xl mx-auto px-4 mt-4">
-            <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-sm">
+        <div class="tw-container" style="margin-top: 16px;">
+            <div role="status" style="background:#ecfdf5;border:1px solid #10b981;color:#065f46;padding:12px 16px;font-size:0.9rem;font-weight:500;border-radius:8px;">
                 {{ session('success') }}
             </div>
         </div>
     @endif
 
-    @yield('content')
+    <div id="main-content">
+        @yield('content')
+    </div>
 
-    <footer class="bg-[#101b35] text-white/80 py-10 mt-16">
-        <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
-            <div><strong class="text-white tracking-wider">TRIWEAR</strong> — Campus Merchandise Collection</div>
-            <div class="flex gap-6">
-                <a href="{{ route('shop') }}" class="hover:text-white">Koleksi</a>
-                <a href="{{ route('track') }}" class="hover:text-white">Lacak Pesanan</a>
-                <a href="/admin" class="hover:text-white">Admin Panel</a>
+    @php
+        $footerWa = \App\Models\SiteSetting::getValue('whatsapp_number', '6285600604388');
+    @endphp
+    <footer class="tw-footer">
+        <div class="tw-container tw-footer-inner">
+            <div>
+                <div class="tw-footer-brand">MBAUNIFORM</div>
+                <p class="tw-footer-tagline">Jaket kampus, batik angkatan, dan custom apparel untuk organisasi.</p>
             </div>
+            <nav class="tw-footer-links" aria-label="Tautan footer">
+                <a href="{{ route('shop') }}">Koleksi</a>
+                <a href="{{ route('custom.order') }}">Custom</a>
+                <a href="{{ route('cart') }}">Keranjang</a>
+                <a href="https://wa.me/{{ rawurlencode($footerWa) }}" target="_blank" rel="noopener">WhatsApp Admin</a>
+            </nav>
         </div>
     </footer>
 
     <script>
-        if (window.lucide) { lucide.createIcons(); }
+        (function () {
+            const btn = document.getElementById('mobile-menu-btn');
+            const drawer = document.getElementById('mobile-drawer');
+            if (!btn || !drawer) return;
+
+            function setOpen(open) {
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                drawer.hidden = !open;
+                drawer.classList.toggle('is-open', open);
+            }
+
+            btn.addEventListener('click', function () {
+                const isOpen = btn.getAttribute('aria-expanded') === 'true';
+                setOpen(!isOpen);
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+                    setOpen(false);
+                    btn.focus();
+                }
+            });
+        })();
     </script>
     @stack('scripts')
 </body>
