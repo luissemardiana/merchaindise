@@ -2,9 +2,9 @@
 
 @php
     $displayName = match ($product->slug) {
-        'varsity-triwear-26' => 'JaketMBA',
+        'varsity-triwear-26' => 'Jaket MBA',
         'batik-akademia' => 'Batik Angkatan',
-        'identity-heavy-tee' => 'KaosMBA',
+        'identity-heavy-tee' => 'Kaos MBA',
         default => $product->name,
     };
     $mainImg = $product->images->first()?->resolved_url ?? match ($product->slug) {

@@ -33,9 +33,9 @@
                         default => asset('assets/images/custom-apparel.png'),
                     };
                     $displayName = match ($p->slug) {
-                        'varsity-triwear-26' => 'JaketMBA',
+                        'varsity-triwear-26' => 'Jaket MBA',
                         'batik-akademia' => 'Batik Angkatan',
-                        'identity-heavy-tee' => 'KaosMBA',
+                        'identity-heavy-tee' => 'Kaos MBA',
                         default => $p->name,
                     };
                 @endphp

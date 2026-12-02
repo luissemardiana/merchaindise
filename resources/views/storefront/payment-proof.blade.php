@@ -4,11 +4,24 @@
 
 @section('content')
 <main class="tw-page-wrap">
-    <a href="{{ route('track', ['order' => $order->order_number]) }}" class="tw-back-link">&larr; Lacak Pesanan</a>
+    <a href="{{ route('shop') }}" class="tw-back-link">&larr; Kembali ke Koleksi</a>
+
+    @php
+        $alreadySubmitted = in_array($order->payment_status, ['waiting_verification', 'approved'], true);
+        $waMessage = rawurlencode("Halo Admin MBAUNIFORM, saya sudah mengirim bukti pembayaran untuk pesanan {$order->order_number}.");
+    @endphp
 
     <section class="tw-page-banner tw-reveal" aria-labelledby="payment-title">
-        <h1 id="payment-title">Pembayaran Pesanan</h1>
-        <p>Selesaikan transfer untuk pesanan <strong>{{ $order->order_number }}</strong> ke salah satu rekening resmi kami, lalu unggah bukti pembayarannya.</p>
+        @if($order->payment_status === 'approved')
+            <h1 id="payment-title">Pembayaran Disetujui</h1>
+            <p>Pembayaran untuk pesanan <strong>{{ $order->order_number }}</strong> telah terverifikasi dan pesananmu sedang diproses.</p>
+        @elseif($alreadySubmitted)
+            <h1 id="payment-title">Bukti Pembayaran Terkirim</h1>
+            <p>Terima kasih! Bukti pembayaran untuk pesanan <strong>{{ $order->order_number }}</strong> sudah kami terima dan sedang menunggu verifikasi admin.</p>
+        @else
+            <h1 id="payment-title">Pembayaran Pesanan</h1>
+            <p>Selesaikan transfer untuk pesanan <strong>{{ $order->order_number }}</strong> ke salah satu rekening resmi kami, lalu unggah bukti pembayarannya.</p>
+        @endif
     </section>
 
     @if($errors->any())
@@ -23,6 +36,27 @@
     @endif
 
     <div class="tw-checkout-grid">
+        @if($alreadySubmitted)
+            <div class="tw-checkout-card">
+                <h2>{{ $order->payment_status === 'approved' ? 'Pembayaran Terverifikasi' : 'Menunggu Verifikasi Admin' }}</h2>
+                <p style="color:var(--tw-muted);margin:0 0 18px;line-height:1.6;">
+                    @if($order->payment_status === 'approved')
+                        Pesanan <strong>{{ $order->order_number }}</strong> sudah dikonfirmasi. Tim kami akan segera memproses pesananmu dan menghubungi melalui WhatsApp.
+                    @else
+                        Bukti transfer untuk pesanan <strong>{{ $order->order_number }}</strong> sudah berhasil diunggah. Admin akan mengecek pembayaranmu dan menghubungi melalui WhatsApp jika sudah dikonfirmasi.
+                    @endif
+                </p>
+
+                <div style="display:flex;flex-wrap:wrap;gap:12px;">
+                    <a href="https://wa.me/{{ rawurlencode($whatsappNumber) }}?text={{ $waMessage }}" target="_blank" rel="noopener" class="tw-btn-dark">
+                        Konfirmasi via WhatsApp
+                    </a>
+                    <a href="{{ route('shop') }}" class="tw-btn-outline">
+                        Kembali ke Koleksi
+                    </a>
+                </div>
+            </div>
+        @else
         <form action="{{ route('payment.proof.submit', $order->order_number) }}" method="POST" enctype="multipart/form-data" class="tw-checkout-card">
             @csrf
             <h2>Upload Bukti Pembayaran</h2>
@@ -67,6 +101,7 @@
                 Kirim Bukti Pembayaran
             </button>
         </form>
+        @endif
 
         <aside class="tw-checkout-card" aria-label="Detail Tagihan dan Rekening Tujuan">
             <h2>Detail Tagihan</h2>

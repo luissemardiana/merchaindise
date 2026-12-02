@@ -74,7 +74,7 @@ class TriwearSeeder extends Seeder
         $productsData = [
             [
                 'category_slug' => 'jaket',
-                'name' => 'JaketMBA',
+                'name' => 'Jaket MBA',
                 'slug' => 'varsity-triwear-26',
                 'description' => 'Pre-order 1-5 November 2026. Model jaket resleting dengan kerah, warna blue navy, bahan superdenim dengan full furing, resleting depan berbahan logam, satu saku dada dengan resleting dan dua saku samping. Detail bordir berwarna putih. Tersedia dalam dua pilihan cutting: regular dan boxy.',
                 'material' => 'Blue navy superdenim dengan full furing',
@@ -123,7 +123,7 @@ class TriwearSeeder extends Seeder
             ],
             [
                 'category_slug' => 'kaos',
-                'name' => 'KaosMBA',
+                'name' => 'Kaos MBA',
                 'slug' => 'identity-heavy-tee',
                 'description' => 'Kaos heavyweight dengan siluet relaxed dan grafis MBAUNIFORM.',
                 'material' => 'Cotton combed 24s',
