@@ -101,16 +101,17 @@
 
                 <div class="tw-form-group">
                     <label for="quantity-input" class="tw-form-label">Jumlah</label>
-                    <div class="tw-qty-stepper">
-                        <button type="button" class="tw-qty-step-btn" id="qty-dec" aria-label="Kurangi jumlah">&minus;</button>
-                        <input id="quantity-input" type="number" name="quantity" value="1" min="1" max="100" class="tw-qty-step-input">
-                        <button type="button" class="tw-qty-step-btn" id="qty-inc" aria-label="Tambah jumlah">+</button>
+                    <div class="tw-product-submit-row">
+                        <div class="tw-qty-stepper">
+                            <button type="button" class="tw-qty-step-btn" id="qty-dec" aria-label="Kurangi jumlah">&minus;</button>
+                            <input id="quantity-input" type="number" name="quantity" value="1" min="1" max="100" class="tw-qty-step-input">
+                            <button type="button" class="tw-qty-step-btn" id="qty-inc" aria-label="Tambah jumlah">+</button>
+                        </div>
+                        <button type="submit" class="tw-btn-dark tw-product-submit-btn">
+                            Tambah ke Keranjang
+                        </button>
                     </div>
                 </div>
-
-                <button type="submit" class="tw-btn-dark" style="width:100%;margin-top:8px;">
-                    Tambah ke Keranjang
-                </button>
             </form>
 
             @if($product->sizeCharts->count())

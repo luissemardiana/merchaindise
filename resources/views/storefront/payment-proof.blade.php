@@ -8,16 +8,57 @@
 
     @php
         $alreadySubmitted = in_array($order->payment_status, ['waiting_verification', 'approved'], true);
-        $waMessage = rawurlencode("Halo Admin MBAUNIFORM, saya sudah mengirim bukti pembayaran untuk pesanan {$order->order_number}.");
+        $bannerModifier = match ($order->payment_status) {
+            'waiting_verification', 'approved' => 'tw-page-banner--success',
+            'rejected' => 'tw-page-banner--danger',
+            default => 'tw-page-banner--pending',
+        };
+        $paymentStatusLabel = match ($order->payment_status) {
+            'waiting_payment' => 'Menunggu Pembayaran',
+            'waiting_verification' => 'Menunggu Verifikasi Admin',
+            'approved' => 'Disetujui',
+            'rejected' => 'Ditolak (Perlu Upload Ulang)',
+            default => $order->payment_status,
+        };
+        $productionStatusLabel = match ($order->production_status) {
+            'created' => 'Dibuat',
+            'processing' => 'Diproses',
+            'completed' => 'Selesai',
+            default => $order->production_status,
+        };
+
+        $waLines = [
+            'Halo Admin MBAUNIFORM, saya sudah mengirim bukti pembayaran.',
+            "No. Pesanan: {$order->order_number}",
+            'Nama: ' . ($order->customer?->full_name ?? '-'),
+            'WhatsApp: ' . ($order->customer?->whatsapp ?? '-'),
+            'Pesanan:',
+        ];
+        foreach ($order->items as $item) {
+            $itemLine = "- {$item->product_name} ({$item->selected_size_name}";
+            if (!empty($item->selected_variant)) {
+                $itemLine .= ", {$item->selected_variant}";
+            }
+            if (!empty($item->selected_motif)) {
+                $itemLine .= ", {$item->selected_motif}";
+            }
+            $itemLine .= ") x {$item->quantity}";
+            $waLines[] = $itemLine;
+        }
+        $waLines[] = 'Total: Rp ' . number_format((float) $order->total, 0, ',', '.');
+        $waMessage = rawurlencode(implode("\n", $waLines));
     @endphp
 
-    <section class="tw-page-banner tw-reveal" aria-labelledby="payment-title">
+    <section class="tw-page-banner tw-reveal {{ $bannerModifier }}" aria-labelledby="payment-title">
         @if($order->payment_status === 'approved')
             <h1 id="payment-title">Pembayaran Disetujui</h1>
             <p>Pembayaran untuk pesanan <strong>{{ $order->order_number }}</strong> telah terverifikasi dan pesananmu sedang diproses.</p>
         @elseif($alreadySubmitted)
             <h1 id="payment-title">Bukti Pembayaran Terkirim</h1>
             <p>Terima kasih! Bukti pembayaran untuk pesanan <strong>{{ $order->order_number }}</strong> sudah kami terima dan sedang menunggu verifikasi admin.</p>
+        @elseif($order->payment_status === 'rejected')
+            <h1 id="payment-title">Bukti Pembayaran Ditolak</h1>
+            <p>Bukti pembayaran untuk pesanan <strong>{{ $order->order_number }}</strong> belum sesuai. Silakan unggah ulang bukti transfer yang benar.</p>
         @else
             <h1 id="payment-title">Pembayaran Pesanan</h1>
             <p>Selesaikan transfer untuk pesanan <strong>{{ $order->order_number }}</strong> ke salah satu rekening resmi kami, lalu unggah bukti pembayarannya.</p>
@@ -39,13 +80,38 @@
         @if($alreadySubmitted)
             <div class="tw-checkout-card">
                 <h2>{{ $order->payment_status === 'approved' ? 'Pembayaran Terverifikasi' : 'Menunggu Verifikasi Admin' }}</h2>
-                <p style="color:var(--tw-muted);margin:0 0 18px;line-height:1.6;">
+                <p style="color:var(--tw-muted);margin:0 0 16px;line-height:1.6;">
                     @if($order->payment_status === 'approved')
-                        Pesanan <strong>{{ $order->order_number }}</strong> sudah dikonfirmasi. Tim kami akan segera memproses pesananmu dan menghubungi melalui WhatsApp.
+                        Pesanan <strong>{{ $order->order_number }}</strong> sudah dikonfirmasi. Tim kami sedang memproses pesananmu dan akan menghubungi melalui WhatsApp.
                     @else
-                        Bukti transfer untuk pesanan <strong>{{ $order->order_number }}</strong> sudah berhasil diunggah. Admin akan mengecek pembayaranmu dan menghubungi melalui WhatsApp jika sudah dikonfirmasi.
+                        Bukti transfer untuk pesanan <strong>{{ $order->order_number }}</strong> sudah berhasil diunggah. Simpan nomor pesanan atau bookmark halaman ini, lalu kirim konfirmasi ke WhatsApp admin agar kamu punya rekap pesananmu.
                     @endif
                 </p>
+
+                <div class="tw-summary-list" style="margin-bottom:18px;">
+                    <div class="tw-summary-row">
+                        <span>Nomor Pesanan</span>
+                        <span style="display:inline-flex;align-items:center;gap:8px;">
+                            <strong>{{ $order->order_number }}</strong>
+                            <button
+                                type="button"
+                                class="tw-copy-btn"
+                                data-copy-account="{{ $order->order_number }}"
+                                aria-label="Salin nomor pesanan {{ $order->order_number }}"
+                            >
+                                Salin
+                            </button>
+                        </span>
+                    </div>
+                    <div class="tw-summary-row">
+                        <span>Status Pembayaran</span>
+                        <strong>{{ $paymentStatusLabel }}</strong>
+                    </div>
+                    <div class="tw-summary-row">
+                        <span>Status Produksi</span>
+                        <strong>{{ $productionStatusLabel }}</strong>
+                    </div>
+                </div>
 
                 <div style="display:flex;flex-wrap:wrap;gap:12px;">
                     <a href="https://wa.me/{{ rawurlencode($whatsappNumber) }}?text={{ $waMessage }}" target="_blank" rel="noopener" class="tw-btn-dark">

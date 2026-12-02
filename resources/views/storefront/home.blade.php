@@ -9,7 +9,7 @@
         <div class="tw-hero-frame-card">
             <img
                 class="tw-hero-bg-img"
-                src="{{ asset('assets/images/custom-apparel.png') }}"
+                src="{{ asset('assets/images/hero-studio-rack.jpg') }}"
                 alt=""
                 width="1200"
                 height="900"

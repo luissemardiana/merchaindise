@@ -54,12 +54,14 @@ class StorefrontController extends Controller
         return view('storefront.product', compact('product'));
     }
 
-    public function cart()
+    public function cart(Request $request)
     {
         $cart = session('cart', []);
         $total = collect($cart)->sum(fn ($item) => $item['price'] * $item['quantity']);
+        $lastOrderNumber = session('last_order_number') ?: $request->cookie('last_order_number');
+        $lastOrder = $lastOrderNumber ? Order::where('order_number', $lastOrderNumber)->first() : null;
 
-        return view('storefront.cart', compact('cart', 'total'));
+        return view('storefront.cart', compact('cart', 'total', 'lastOrder'));
     }
 
     public function addToCart(Request $request)
@@ -120,6 +122,18 @@ class StorefrontController extends Controller
         }
 
         session(['cart' => $cart]);
+
+        if ($request->expectsJson()) {
+            $total = collect($cart)->sum(fn ($item) => $item['price'] * $item['quantity']);
+            $count = collect($cart)->sum('quantity');
+
+            return response()->json([
+                'total' => $total,
+                'total_formatted' => 'Rp ' . number_format($total, 0, ',', '.'),
+                'count' => $count,
+                'empty' => empty($cart),
+            ]);
+        }
 
         return redirect()->route('cart');
     }
@@ -208,8 +222,11 @@ class StorefrontController extends Controller
         });
 
         session()->forget('cart');
+        session(['last_order_number' => $order->order_number]);
 
-        return redirect()->route('payment.proof', ['orderNumber' => $order->order_number]);
+        return redirect()
+            ->route('payment.proof', ['orderNumber' => $order->order_number])
+            ->withCookie(cookie('last_order_number', $order->order_number, 60 * 24 * 30));
     }
 
     public function paymentProof(string $orderNumber)
@@ -249,7 +266,11 @@ class StorefrontController extends Controller
             'payment_status' => 'waiting_verification',
         ]);
 
-        return redirect()->route('payment.proof', ['orderNumber' => $order->order_number]);
+        session(['last_order_number' => $order->order_number]);
+
+        return redirect()
+            ->route('payment.proof', ['orderNumber' => $order->order_number])
+            ->withCookie(cookie('last_order_number', $order->order_number, 60 * 24 * 30));
     }
 
     public function customOrder()

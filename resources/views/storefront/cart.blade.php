@@ -4,6 +4,8 @@
 
 @section('content')
 <main class="tw-page-wrap">
+    <a href="{{ route('shop') }}" class="tw-back-link">&larr; Lanjut Belanja</a>
+
     <section class="tw-page-banner tw-reveal" aria-labelledby="cart-title">
         <h1 id="cart-title">Keranjang Belanja</h1>
         <p>Periksa kembali ukuran, varian, dan jumlah pesananmu sebelum checkout.</p>
@@ -15,7 +17,7 @@
             <a href="{{ route('shop') }}" class="tw-btn-dark">Lihat Koleksi</a>
         </div>
     @else
-        <form action="{{ route('cart.update') }}" method="POST" class="tw-cart-card">
+        <form id="cart-form" action="{{ route('cart.update') }}" method="POST" class="tw-cart-card">
             @csrf
             <div class="tw-cart-list">
                 @foreach($cart as $key => $item)
@@ -26,7 +28,7 @@
                             default => asset('assets/images/custom-apparel.png'),
                         };
                     @endphp
-                    <div class="tw-cart-item">
+                    <div class="tw-cart-item" data-cart-item>
                         <div class="tw-cart-item-info">
                             <img src="{{ $thumb }}" alt="{{ $item['name'] }}" class="tw-cart-thumb" width="72" height="84">
                             <div>
@@ -66,14 +68,41 @@
 
             <div class="tw-cart-footer">
                 <div class="tw-cart-total">
-                    Total: <strong>Rp {{ number_format($total, 0, ',', '.') }}</strong>
+                    Total: <strong id="cart-total-amount">Rp {{ number_format($total, 0, ',', '.') }}</strong>
                 </div>
                 <div class="tw-cart-btns">
-                    <button type="submit" class="tw-btn-outline">Update Keranjang</button>
-                    <a href="{{ route('checkout') }}" class="tw-btn-dark">Checkout</a>
+                    <a href="{{ route('checkout') }}" id="cart-checkout-btn" class="tw-btn-dark">Checkout</a>
                 </div>
             </div>
         </form>
+    @endif
+
+    @if(!empty($lastOrder))
+        @php
+            $lastPayLabel = match ($lastOrder->payment_status) {
+                'waiting_payment' => 'Menunggu Pembayaran',
+                'waiting_verification' => 'Menunggu Verifikasi Admin',
+                'approved' => 'Pembayaran Disetujui',
+                'rejected' => 'Ditolak (Perlu Upload Ulang)',
+                default => $lastOrder->payment_status,
+            };
+        @endphp
+        <section class="tw-cart-card" style="margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;" aria-label="Pesanan Terakhir">
+            <div>
+                <p style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--tw-muted);margin:0 0 4px;">
+                    Pesanan Terakhir
+                </p>
+                <p style="font-size:1rem;font-weight:700;color:var(--tw-ink);margin:0 0 2px;">
+                    {{ $lastOrder->order_number }}
+                </p>
+                <p style="font-size:0.875rem;color:var(--tw-muted);margin:0;">
+                    Status: <strong style="color:var(--tw-ink);">{{ $lastPayLabel }}</strong> &middot; Rp {{ number_format((float) $lastOrder->total, 0, ',', '.') }}
+                </p>
+            </div>
+            <a href="{{ route('payment.proof', $lastOrder->order_number) }}" class="tw-btn-outline">
+                Lihat Detail Pesanan
+            </a>
+        </section>
     @endif
 </main>
 @endsection
@@ -81,6 +110,89 @@
 @push('scripts')
 <script>
     (function () {
+        const form = document.getElementById('cart-form');
+        const totalEl = document.getElementById('cart-total-amount');
+        const countEl = document.getElementById('cart-count');
+        const checkoutBtn = document.getElementById('cart-checkout-btn');
+        if (!form) return;
+
+        let debounceTimer = null;
+        let inFlightSync = null;
+        let isDirty = false;
+
+        async function syncCart() {
+            if (debounceTimer) {
+                clearTimeout(debounceTimer);
+                debounceTimer = null;
+            }
+            isDirty = false;
+
+            const syncPromise = fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: new FormData(form),
+            })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('Sync failed');
+                    return res.json();
+                })
+                .then(function (data) {
+                    if (data.empty) {
+                        window.location.reload();
+                        return;
+                    }
+                    if (totalEl && data.total_formatted) {
+                        totalEl.textContent = data.total_formatted;
+                    }
+                    if (countEl && typeof data.count !== 'undefined') {
+                        countEl.textContent = data.count;
+                    }
+                    form.querySelectorAll('[data-cart-item]').forEach(function (row) {
+                        const input = row.querySelector('[data-qty-input]');
+                        if (input && parseInt(input.value, 10) <= 0) {
+                            row.remove();
+                        }
+                    });
+                })
+                .catch(function () {
+                    // Fallback: submit normally if AJAX fails.
+                    form.submit();
+                })
+                .finally(function () {
+                    if (inFlightSync === syncPromise) {
+                        inFlightSync = null;
+                    }
+                });
+
+            inFlightSync = syncPromise;
+            return syncPromise;
+        }
+
+        function scheduleSync() {
+            isDirty = true;
+            if (debounceTimer) clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(function () {
+                syncCart();
+            }, 180);
+        }
+
+        if (checkoutBtn) {
+            checkoutBtn.addEventListener('click', async function (e) {
+                if (isDirty || inFlightSync) {
+                    e.preventDefault();
+                    if (isDirty) {
+                        await syncCart();
+                    } else if (inFlightSync) {
+                        await inFlightSync;
+                    }
+                    window.location.href = checkoutBtn.href;
+                }
+            });
+        }
+
         document.querySelectorAll('[data-qty-stepper]').forEach(function (stepper) {
             const input = stepper.querySelector('[data-qty-input]');
             const dec = stepper.querySelector('[data-qty-dec]');
@@ -92,7 +204,11 @@
 
             function setQty(val) {
                 const parsed = parseInt(val, 10);
-                input.value = Number.isNaN(parsed) ? min : Math.max(min, Math.min(max, parsed));
+                const next = Number.isNaN(parsed) ? min : Math.max(min, Math.min(max, parsed));
+                if (String(next) !== String(input.value)) {
+                    input.value = next;
+                }
+                scheduleSync();
             }
 
             dec.addEventListener('click', function () {
