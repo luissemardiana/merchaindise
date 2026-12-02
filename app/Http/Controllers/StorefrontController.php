@@ -89,7 +89,7 @@ class StorefrontController extends Controller
                 'category_name' => $product->category?->name ?? 'Merchandise',
                 'category_slug' => $product->category?->slug ?? 'custom',
                 'price' => (float) $product->price,
-                'image' => $product->images->first()?->image_url ?? '',
+                'image' => $product->images->first()?->resolved_url ?? '',
                 'size_code' => $data['size_code'],
                 'size_name' => $data['size_name'],
                 'variant' => $data['variant'] ?? null,
@@ -250,8 +250,7 @@ class StorefrontController extends Controller
             'payment_status' => 'waiting_verification',
         ]);
 
-        return redirect()->route('track', ['order' => $order->order_number])
-            ->with('success', 'Bukti pembayaran berhasil dikirim. Menunggu verifikasi admin.');
+        return redirect()->route('track', ['order' => $order->order_number]);
     }
 
     public function track(Request $request)

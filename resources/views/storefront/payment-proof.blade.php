@@ -1,47 +1,159 @@
 @extends('layouts.app')
 
-@section('title', 'Upload Bukti Pembayaran')
+@section('title', 'Pembayaran Pesanan')
 
 @section('content')
-<main class="max-w-3xl mx-auto px-6 py-12">
-    <h1 class="serif text-3xl font-bold mb-2">Pembayaran Pesanan</h1>
-    <p class="text-sm text-gray-600 mb-6">Nomor Pesanan: <strong class="text-[#101b35]">{{ $order->order_number }}</strong></p>
+<main class="tw-page-wrap">
+    <a href="{{ route('track', ['order' => $order->order_number]) }}" class="tw-back-link">&larr; Lacak Pesanan</a>
 
-    <div class="bg-white border border-gray-200 p-6 mb-6">
-        <p class="text-sm mb-2">Total Tagihan:</p>
-        <p class="text-2xl font-bold text-[#101b35] mb-4">Rp {{ number_format((float)$order->total, 0, ',', '.') }}</p>
+    <section class="tw-page-banner tw-reveal" aria-labelledby="payment-title">
+        <h1 id="payment-title">Pembayaran Pesanan</h1>
+        <p>Selesaikan transfer untuk pesanan <strong>{{ $order->order_number }}</strong> ke salah satu rekening resmi kami, lalu unggah bukti pembayarannya.</p>
+    </section>
 
-        <h2 class="text-xs uppercase tracking-wider font-semibold text-gray-500 mb-2">Rekening Tujuan</h2>
-        <div class="space-y-2 text-sm">
-            @foreach($banks as $bank)
-                <div class="p-3 bg-gray-50 border border-gray-200">
-                    <strong>{{ $bank->bank_name }}</strong> &mdash; {{ $bank->account_number }} (a.n. {{ $bank->account_name }})
-                </div>
-            @endforeach
-        </div>
-    </div>
-
-    <form action="{{ route('payment.proof.submit', $order->order_number) }}" method="POST" enctype="multipart/form-data" class="bg-white border border-gray-200 p-6 space-y-4">
-        @csrf
-        <div>
-            <label class="block text-xs uppercase tracking-wider font-semibold mb-1">Bank Tujuan</label>
-            <select name="bank_account_id" class="w-full border border-gray-300 px-3 py-2 text-sm">
-                @foreach($banks as $bank)
-                    <option value="{{ $bank->id }}">{{ $bank->bank_name }} - {{ $bank->account_number }}</option>
+    @if($errors->any())
+        <div role="alert" style="background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:14px 18px;border-radius:14px;margin-bottom:20px;font-size:0.9rem;">
+            <strong>Periksa kembali data pembayaranmu:</strong>
+            <ul style="margin:6px 0 0 18px;padding:0;">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
                 @endforeach
-            </select>
+            </ul>
         </div>
-        <div>
-            <label class="block text-xs uppercase tracking-wider font-semibold mb-1">Nominal Transfer</label>
-            <input type="number" name="amount" value="{{ (int) $order->total }}" required class="w-full border border-gray-300 px-3 py-2 text-sm">
-        </div>
-        <div>
-            <label class="block text-xs uppercase tracking-wider font-semibold mb-1">Bukti Transfer (JPG/PNG/PDF, maks 5MB)</label>
-            <input type="file" name="proof" accept=".jpg,.jpeg,.png,.pdf" required class="w-full text-sm">
-        </div>
-        <button type="submit" class="w-full py-3 bg-[#101b35] hover:bg-[#c8a96b] text-white font-semibold text-sm uppercase tracking-wider">
-            Kirim Bukti Pembayaran
-        </button>
-    </form>
+    @endif
+
+    <div class="tw-checkout-grid">
+        <form action="{{ route('payment.proof.submit', $order->order_number) }}" method="POST" enctype="multipart/form-data" class="tw-checkout-card">
+            @csrf
+            <h2>Upload Bukti Pembayaran</h2>
+
+            <div class="tw-form-group">
+                <label for="bank_account_id" class="tw-form-label">Bank Tujuan</label>
+                <select id="bank_account_id" name="bank_account_id" class="tw-form-control">
+                    @foreach($banks as $bank)
+                        <option value="{{ $bank->id }}" @selected((string) old('bank_account_id') === (string) $bank->id)>
+                            {{ $bank->bank_name }} - {{ $bank->account_number }} (a.n. {{ $bank->account_name }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="tw-form-group">
+                <label for="amount" class="tw-form-label">Nominal Transfer (Rp)</label>
+                <input
+                    id="amount"
+                    type="number"
+                    name="amount"
+                    value="{{ old('amount', (int) $order->total) }}"
+                    min="1"
+                    required
+                    class="tw-form-control"
+                >
+            </div>
+
+            <div class="tw-form-group">
+                <label for="proof" class="tw-form-label">Bukti Transfer (JPG, PNG, atau PDF &middot; Maks. 5MB)</label>
+                <input
+                    id="proof"
+                    type="file"
+                    name="proof"
+                    accept=".jpg,.jpeg,.png,.pdf"
+                    required
+                    class="tw-form-control tw-file-control"
+                >
+            </div>
+
+            <button type="submit" class="tw-btn-dark" style="width:100%;margin-top:8px;">
+                Kirim Bukti Pembayaran
+            </button>
+        </form>
+
+        <aside class="tw-checkout-card" aria-label="Detail Tagihan dan Rekening Tujuan">
+            <h2>Detail Tagihan</h2>
+
+            <div class="tw-summary-list">
+                <div class="tw-summary-row">
+                    <span>Nomor Pesanan</span>
+                    <strong>{{ $order->order_number }}</strong>
+                </div>
+                @if($order->items && $order->items->isNotEmpty())
+                    @foreach($order->items as $item)
+                        <div class="tw-summary-row">
+                            <span>{{ $item->product_name }} ({{ $item->selected_size_name }}) &times; {{ $item->quantity }}</span>
+                            <strong>Rp {{ number_format((float) $item->unit_price * $item->quantity, 0, ',', '.') }}</strong>
+                        </div>
+                    @endforeach
+                @endif
+            </div>
+
+            <div class="tw-summary-total">
+                <span>Total Tagihan</span>
+                <span>Rp {{ number_format((float) $order->total, 0, ',', '.') }}</span>
+            </div>
+
+            <div class="tw-payment-section-sep">
+                <h3>Rekening Tujuan</h3>
+                @if($banks->isEmpty())
+                    <p style="font-size:0.875rem;color:var(--tw-muted);margin:0;">Belum ada rekening tujuan aktif. Silakan hubungi admin melalui WhatsApp.</p>
+                @else
+                    <div class="tw-bank-list">
+                        @foreach($banks as $bank)
+                            <div class="tw-bank-item">
+                                <div>
+                                    <p class="tw-bank-name">{{ $bank->bank_name }}</p>
+                                    <p class="tw-bank-number">{{ $bank->account_number }}</p>
+                                    <p class="tw-bank-holder">a.n. {{ $bank->account_name }}</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="tw-copy-btn"
+                                    data-copy-account="{{ $bank->account_number }}"
+                                    aria-label="Salin nomor rekening {{ $bank->bank_name }}"
+                                >
+                                    Salin
+                                </button>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </aside>
+    </div>
 </main>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        document.querySelectorAll('[data-copy-account]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const value = btn.getAttribute('data-copy-account') || '';
+                if (!value) return;
+
+                function markCopied() {
+                    const original = btn.textContent;
+                    btn.textContent = 'Tersalin';
+                    setTimeout(function () {
+                        btn.textContent = original;
+                    }, 1800);
+                }
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(value).then(markCopied).catch(function () {});
+                } else {
+                    const temp = document.createElement('input');
+                    temp.value = value;
+                    document.body.appendChild(temp);
+                    temp.select();
+                    try {
+                        document.execCommand('copy');
+                        markCopied();
+                    } finally {
+                        document.body.removeChild(temp);
+                    }
+                }
+            });
+        });
+    })();
+</script>
+@endpush

@@ -42,14 +42,20 @@
 
                         <div class="tw-cart-item-actions">
                             <label for="qty-{{ $key }}" class="sr-only">Jumlah {{ $item['name'] }}</label>
-                            <input
-                                id="qty-{{ $key }}"
-                                type="number"
-                                name="quantities[{{ $key }}]"
-                                value="{{ $item['quantity'] }}"
-                                min="0"
-                                class="tw-qty-input"
-                            >
+                            <div class="tw-qty-stepper" data-qty-stepper>
+                                <button type="button" class="tw-qty-step-btn" data-qty-dec aria-label="Kurangi jumlah {{ $item['name'] }}">&minus;</button>
+                                <input
+                                    id="qty-{{ $key }}"
+                                    type="number"
+                                    name="quantities[{{ $key }}]"
+                                    value="{{ $item['quantity'] }}"
+                                    min="0"
+                                    max="100"
+                                    class="tw-qty-step-input"
+                                    data-qty-input
+                                >
+                                <button type="button" class="tw-qty-step-btn" data-qty-inc aria-label="Tambah jumlah {{ $item['name'] }}">+</button>
+                            </div>
                             <button type="submit" formaction="{{ route('cart.remove', $key) }}" class="tw-remove-btn">
                                 Hapus
                             </button>
@@ -71,3 +77,36 @@
     @endif
 </main>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        document.querySelectorAll('[data-qty-stepper]').forEach(function (stepper) {
+            const input = stepper.querySelector('[data-qty-input]');
+            const dec = stepper.querySelector('[data-qty-dec]');
+            const inc = stepper.querySelector('[data-qty-inc]');
+            if (!input || !dec || !inc) return;
+
+            const min = parseInt(input.min || '0', 10);
+            const max = parseInt(input.max || '100', 10);
+
+            function setQty(val) {
+                const parsed = parseInt(val, 10);
+                input.value = Number.isNaN(parsed) ? min : Math.max(min, Math.min(max, parsed));
+            }
+
+            dec.addEventListener('click', function () {
+                setQty((parseInt(input.value, 10) || 0) - 1);
+            });
+
+            inc.addEventListener('click', function () {
+                setQty((parseInt(input.value, 10) || 0) + 1);
+            });
+
+            input.addEventListener('change', function () {
+                setQty(input.value);
+            });
+        });
+    })();
+</script>
+@endpush

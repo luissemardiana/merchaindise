@@ -21,10 +21,10 @@ class TriwearSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'admin@triwear.test'],
+            ['email' => 'admin@mbauniform.test'],
             [
                 'name' => 'MBAUNIFORM Admin',
-                'password' => Hash::make('ChangeMe123!'),
+                'password' => Hash::make('mbauniform123'),
                 'email_verified_at' => now(),
             ]
         );

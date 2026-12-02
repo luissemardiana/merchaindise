@@ -23,6 +23,10 @@ class SiteSettingResource extends Resource
 
     protected static ?string $navigationLabel = 'Pengaturan Situs';
 
+    protected static ?string $modelLabel = 'Pengaturan Situs';
+
+    protected static ?string $pluralModelLabel = 'Pengaturan Situs';
+
     public static function form(Schema $schema): Schema
     {
         return $schema

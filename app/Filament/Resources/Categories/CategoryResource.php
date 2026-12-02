@@ -9,6 +9,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -26,6 +27,10 @@ class CategoryResource extends Resource
 
     protected static ?string $navigationLabel = 'Kategori';
 
+    protected static ?string $modelLabel = 'Kategori';
+
+    protected static ?string $pluralModelLabel = 'Kategori';
+
     public static function form(Schema $schema): Schema
     {
         return $schema
@@ -38,10 +43,13 @@ class CategoryResource extends Resource
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->maxLength(50),
-                TextInput::make('image_url')
-                    ->label('URL Gambar')
-                    ->url()
-                    ->maxLength(500),
+                FileUpload::make('image_url')
+                    ->label('Gambar Kategori')
+                    ->image()
+                    ->disk('public')
+                    ->directory('categories')
+                    ->visibility('public')
+                    ->maxSize(5120),
                 Textarea::make('description')
                     ->label('Deskripsi')
                     ->rows(3)
@@ -53,7 +61,7 @@ class CategoryResource extends Resource
     {
         return $table
             ->columns([
-                ImageColumn::make('image_url')
+                ImageColumn::make('resolved_url')
                     ->label('Gambar')
                     ->circular(),
                 TextColumn::make('name')

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -62,10 +63,14 @@ class ProductForm
                             ->label('Daftar Foto')
                             ->columns(3)
                             ->schema([
-                                TextInput::make('image_url')
-                                    ->label('URL Foto')
-                                    ->required()
-                                    ->maxLength(500),
+                                FileUpload::make('image_url')
+                                    ->label('Foto Produk')
+                                    ->image()
+                                    ->disk('public')
+                                    ->directory('products')
+                                    ->visibility('public')
+                                    ->maxSize(5120)
+                                    ->required(),
                                 TextInput::make('alt_text')
                                     ->label('Alt Text')
                                     ->maxLength(180),
@@ -86,7 +91,7 @@ class ProductForm
                             ->columns(2)
                             ->schema([
                                 TextInput::make('variant_type')
-                                    ->label('Tipe (fit / color)')
+                                    ->label('Tipe (Fit / Color)')
                                     ->required()
                                     ->maxLength(30),
                                 TextInput::make('variant_name')
@@ -121,7 +126,7 @@ class ProductForm
                             ->defaultItems(0),
                     ]),
 
-                Section::make('Size Chart')
+                Section::make('Tabel Ukuran')
                     ->schema([
                         Repeater::make('sizeCharts')
                             ->relationship()

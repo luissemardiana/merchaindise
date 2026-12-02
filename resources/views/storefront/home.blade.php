@@ -63,7 +63,7 @@
             $img = match ($p->slug) {
                 'varsity-triwear-26' => asset('assets/images/hmp-ugm-work-jacket.png'),
                 'batik-akademia' => asset('assets/images/batik-couple.png'),
-                default => $p->images->first()?->image_url ?? asset('assets/images/custom-apparel.png'),
+                default => $p->images->first()?->resolved_url ?? asset('assets/images/custom-apparel.png'),
             };
             $displayTitle = match ($p->slug) {
                 'varsity-triwear-26' => 'JaketMBA',

@@ -32,6 +32,13 @@ class OrdersTable
                 TextColumn::make('payment_status')
                     ->label('Pembayaran')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'waiting_payment' => 'Menunggu Pembayaran',
+                        'waiting_verification' => 'Menunggu Verifikasi',
+                        'approved' => 'Disetujui',
+                        'rejected' => 'Ditolak',
+                        default => $state,
+                    })
                     ->color(fn (string $state): string => match ($state) {
                         'approved' => 'success',
                         'waiting_verification' => 'warning',
@@ -41,6 +48,12 @@ class OrdersTable
                 TextColumn::make('production_status')
                     ->label('Produksi')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'created' => 'Dibuat',
+                        'processing' => 'Diproses',
+                        'completed' => 'Selesai',
+                        default => $state,
+                    })
                     ->color(fn (string $state): string => match ($state) {
                         'completed' => 'success',
                         'processing' => 'info',

@@ -23,7 +23,10 @@
     <header class="tw-header">
         <div class="tw-header-inner">
             <a class="tw-brand" href="{{ route('home') }}">
-                <span class="tw-brand-mark" aria-hidden="true"></span>
+                <svg class="tw-brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect width="24" height="24" rx="6" fill="#141414"/>
+                    <path d="M6.5 16.5V7.5L12 13L17.5 7.5V16.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
                 <span>MBAUNIFORM</span>
             </a>
 
@@ -31,6 +34,7 @@
                 <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Beranda</a>
                 <a href="{{ route('shop') }}" @if(request()->routeIs('shop', 'product')) aria-current="page" @endif>Koleksi</a>
                 <a href="{{ route('custom.order') }}" @if(request()->routeIs('custom.order')) aria-current="page" @endif>Custom</a>
+                <a href="{{ route('track') }}" @if(request()->routeIs('track', 'payment.proof')) aria-current="page" @endif>Lacak Pesanan</a>
             </nav>
 
             <div class="tw-header-actions">
@@ -54,6 +58,7 @@
                 <a href="{{ route('home') }}">Beranda</a>
                 <a href="{{ route('shop') }}">Koleksi</a>
                 <a href="{{ route('custom.order') }}">Custom</a>
+                <a href="{{ route('track') }}">Lacak Pesanan</a>
             </nav>
         </div>
     </header>
@@ -82,6 +87,7 @@
             <nav class="tw-footer-links" aria-label="Tautan footer">
                 <a href="{{ route('shop') }}">Koleksi</a>
                 <a href="{{ route('custom.order') }}">Custom</a>
+                <a href="{{ route('track') }}">Lacak Pesanan</a>
                 <a href="{{ route('cart') }}">Keranjang</a>
                 <a href="https://wa.me/{{ rawurlencode($footerWa) }}" target="_blank" rel="noopener">WhatsApp Admin</a>
             </nav>

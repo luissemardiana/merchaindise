@@ -2,9 +2,7 @@
 
 namespace App\Filament\Resources\CustomOrders;
 
-use App\Filament\Resources\CustomOrders\Pages\CreateCustomOrder;
-use App\Filament\Resources\CustomOrders\Pages\EditCustomOrder;
-use App\Filament\Resources\CustomOrders\Pages\ListCustomOrders;
+use App\Filament\Resources\CustomOrders\Pages\ManageCustomOrders;
 use App\Filament\Resources\CustomOrders\Schemas\CustomOrderForm;
 use App\Filament\Resources\CustomOrders\Tables\CustomOrdersTable;
 use App\Models\CustomOrder;
@@ -18,7 +16,13 @@ class CustomOrderResource extends Resource
 {
     protected static ?string $model = CustomOrder::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSwatch;
+
+    protected static ?string $navigationLabel = 'Custom Order';
+
+    protected static ?string $modelLabel = 'Custom Order';
+
+    protected static ?string $pluralModelLabel = 'Custom Order';
 
     public static function form(Schema $schema): Schema
     {
@@ -40,9 +44,7 @@ class CustomOrderResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ListCustomOrders::route('/'),
-            'create' => CreateCustomOrder::route('/create'),
-            'edit' => EditCustomOrder::route('/{record}/edit'),
+            'index' => ManageCustomOrders::route('/'),
         ];
     }
 }

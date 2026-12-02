@@ -134,12 +134,10 @@ button:disabled {
 }
 
 .tw-brand-mark {
-    width: 18px;
-    height: 18px;
-    background: var(--tw-ink);
-    border-radius: 4px;
-    display: inline-block;
-    transform: rotate(45deg);
+    width: 22px;
+    height: 22px;
+    display: block;
+    flex-shrink: 0;
 }
 
 .tw-nav-pill {
@@ -796,6 +794,62 @@ button:disabled {
     border-radius: 10px;
     padding: 10px 14px;
     margin: 0 0 20px;
+}
+
+.tw-tab-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.tw-qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    height: 48px;
+    background: #ffffff;
+    border: 1px solid #d4d0c7;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.tw-qty-step-btn {
+    width: 44px;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--tw-ink);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease;
+}
+
+.tw-qty-step-btn:hover {
+    background: #f6f5f1;
+}
+
+.tw-qty-step-input {
+    width: 46px;
+    height: 100%;
+    border: 0;
+    border-left: 1px solid #efede7;
+    border-right: 1px solid #efede7;
+    background: #ffffff;
+    color: var(--tw-ink);
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 700;
+    -moz-appearance: textfield;
+}
+
+.tw-qty-step-input::-webkit-outer-spin-button,
+.tw-qty-step-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
 .tw-tab-copy .tw-btn-dark {
@@ -1612,6 +1666,202 @@ button:disabled {
     font-size: 1.1rem;
     font-weight: 700;
     color: var(--tw-ink);
+}
+
+/* Payment Proof Page */
+.tw-payment-section-sep {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #efede7;
+}
+
+.tw-payment-section-sep h3 {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--tw-ink);
+    margin: 0 0 12px;
+}
+
+.tw-bank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tw-bank-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #f6f5f1;
+    border: 1px solid var(--tw-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+}
+
+.tw-bank-name {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--tw-ink);
+    margin: 0 0 2px;
+}
+
+.tw-bank-number {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--tw-ink);
+    letter-spacing: 0.02em;
+    margin: 0 0 2px;
+}
+
+.tw-bank-holder {
+    font-size: 0.8125rem;
+    color: var(--tw-muted);
+    margin: 0;
+}
+
+.tw-copy-btn {
+    min-height: 40px;
+    padding: 6px 14px;
+    border-radius: 10px;
+    border: 1px solid #d4d0c7;
+    background: #ffffff;
+    color: var(--tw-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.tw-copy-btn:hover {
+    background: var(--tw-ink);
+    border-color: var(--tw-ink);
+    color: #ffffff;
+}
+
+.tw-file-control {
+    padding: 8px 12px;
+}
+
+.tw-file-control::file-selector-button {
+    margin-right: 12px;
+    padding: 7px 14px;
+    border-radius: 9px;
+    border: 1px solid #d4d0c7;
+    background: #f6f5f1;
+    color: var(--tw-ink);
+    font-family: var(--tw-font-sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.tw-file-control::file-selector-button:hover {
+    background: #ebe8e0;
+}
+
+/* Track Order Page */
+.tw-track-wrap {
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.tw-track-search {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+@media (min-width: 600px) {
+    .tw-track-search {
+        flex-direction: row;
+        align-items: stretch;
+    }
+
+    .tw-track-search .tw-form-control {
+        flex: 1;
+    }
+}
+
+.tw-track-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #efede7;
+}
+
+@media (min-width: 600px) {
+    .tw-track-meta-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+}
+
+.tw-track-meta-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--tw-muted);
+    margin: 0 0 6px;
+}
+
+.tw-track-meta-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--tw-ink);
+    margin: 0;
+}
+
+.tw-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    border: 1px solid var(--tw-border);
+    background: #f6f5f1;
+    color: var(--tw-ink);
+}
+
+.tw-status-badge--warn {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #78350f;
+}
+
+.tw-status-badge--info {
+    background: #e0f2fe;
+    border-color: #38bdf8;
+    color: #0c4a6e;
+}
+
+.tw-status-badge--success {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+}
+
+.tw-status-badge--danger {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+}
+
+.tw-track-actions {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #efede7;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
 }
 
 /* Footer */

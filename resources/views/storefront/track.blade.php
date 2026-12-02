@@ -3,54 +3,95 @@
 @section('title', 'Lacak Pesanan')
 
 @section('content')
-<main class="max-w-3xl mx-auto px-6 py-12">
-    <h1 class="serif text-4xl font-bold mb-6">Lacak Pesanan</h1>
+<main class="tw-page-wrap">
+    <section class="tw-page-banner tw-reveal" aria-labelledby="track-title">
+        <h1 id="track-title">Lacak Pesanan</h1>
+        <p>Masukkan nomor pesananmu untuk memantau status pembayaran dan progres produksi secara langsung.</p>
+    </section>
 
-    <form action="{{ route('track') }}" method="GET" class="flex gap-3 mb-8">
-        <input type="text" name="order" value="{{ $orderNumber }}" placeholder="Masukkan Nomor Pesanan (mis. TW-...)" required class="flex-1 border border-gray-300 bg-white px-4 py-3 text-sm">
-        <button type="submit" class="px-6 py-3 bg-[#101b35] text-white text-sm uppercase tracking-wider font-semibold">Cari</button>
-    </form>
+    <div class="tw-track-wrap">
+        <form action="{{ route('track') }}" method="GET" class="tw-track-search" role="search" aria-label="Cari nomor pesanan">
+            <label for="track-order-input" class="sr-only">Nomor Pesanan</label>
+            <input
+                id="track-order-input"
+                type="text"
+                name="order"
+                value="{{ $orderNumber }}"
+                placeholder="Masukkan nomor pesanan (mis. TW-...)"
+                required
+                class="tw-form-control"
+            >
+            <button type="submit" class="tw-btn-dark">Cari Pesanan</button>
+        </form>
 
-    @if($orderNumber && !$order)
-        <div class="bg-red-50 border border-red-200 text-red-700 p-4 text-sm">
-            Pesanan dengan nomor <strong>{{ $orderNumber }}</strong> tidak ditemukan.
-        </div>
-    @elseif($order)
-        <div class="bg-white border border-gray-200 p-6 space-y-4">
-            <div class="flex flex-wrap justify-between gap-4 border-b border-gray-200 pb-4">
-                <div>
-                    <p class="text-xs text-gray-500 uppercase">No. Pesanan</p>
-                    <p class="text-lg font-bold">{{ $order->order_number }}</p>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-500 uppercase">Status Pembayaran</p>
-                    <p class="font-semibold">{{ $order->payment_status }}</p>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-500 uppercase">Status Produksi</p>
-                    <p class="font-semibold">{{ $order->production_status }}</p>
-                </div>
+        @if($orderNumber && !$order)
+            <div role="status" style="background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:16px 18px;border-radius:14px;font-size:0.9375rem;">
+                Pesanan dengan nomor <strong>{{ $orderNumber }}</strong> tidak ditemukan. Periksa kembali nomor pesananmu.
             </div>
+        @elseif($order)
+            @php
+                $paymentLabels = [
+                    'waiting_payment' => ['Menunggu Pembayaran', 'tw-status-badge--warn'],
+                    'waiting_verification' => ['Menunggu Verifikasi', 'tw-status-badge--info'],
+                    'approved' => ['Disetujui', 'tw-status-badge--success'],
+                    'rejected' => ['Ditolak', 'tw-status-badge--danger'],
+                ];
+                $productionLabels = [
+                    'created' => ['Dibuat', ''],
+                    'processing' => ['Diproses', 'tw-status-badge--info'],
+                    'completed' => ['Selesai', 'tw-status-badge--success'],
+                ];
+                [$payLabel, $payClass] = $paymentLabels[$order->payment_status] ?? [$order->payment_status, ''];
+                [$prodLabel, $prodClass] = $productionLabels[$order->production_status] ?? [$order->production_status, ''];
+            @endphp
 
-            <div>
-                <h2 class="text-xs uppercase tracking-wider font-semibold text-gray-500 mb-2">Item</h2>
-                <ul class="space-y-2 text-sm">
+            <section class="tw-checkout-card" aria-label="Detail Pesanan {{ $order->order_number }}">
+                <div class="tw-track-meta-grid">
+                    <div>
+                        <p class="tw-track-meta-label">No. Pesanan</p>
+                        <p class="tw-track-meta-value">{{ $order->order_number }}</p>
+                    </div>
+                    <div>
+                        <p class="tw-track-meta-label">Status Pembayaran</p>
+                        <span class="tw-status-badge {{ $payClass }}">{{ $payLabel }}</span>
+                    </div>
+                    <div>
+                        <p class="tw-track-meta-label">Status Produksi</p>
+                        <span class="tw-status-badge {{ $prodClass }}">{{ $prodLabel }}</span>
+                    </div>
+                </div>
+
+                <h2>Rincian Item</h2>
+                <div class="tw-summary-list">
                     @foreach($order->items as $item)
-                        <li class="flex justify-between">
+                        <div class="tw-summary-row">
                             <span>{{ $item->product_name }} ({{ $item->selected_size_name }}) &times; {{ $item->quantity }}</span>
-                            <span>Rp {{ number_format((float)$item->unit_price * $item->quantity, 0, ',', '.') }}</span>
-                        </li>
+                            <strong>Rp {{ number_format((float) $item->unit_price * $item->quantity, 0, ',', '.') }}</strong>
+                        </div>
                     @endforeach
-                </ul>
-            </div>
+                </div>
 
-            <div class="border-t border-gray-200 pt-4 flex justify-between items-center">
-                <strong>Total: Rp {{ number_format((float)$order->total, 0, ',', '.') }}</strong>
-                @if($order->payment_status === 'waiting_payment')
-                    <a href="{{ route('payment.proof', $order->order_number) }}" class="px-4 py-2 bg-[#c8a96b] text-white text-xs uppercase tracking-wider font-semibold">Upload Bukti Bayar</a>
+                <div class="tw-summary-total">
+                    <span>Total</span>
+                    <span>Rp {{ number_format((float) $order->total, 0, ',', '.') }}</span>
+                </div>
+
+                @if(in_array($order->payment_status, ['waiting_payment', 'rejected'], true))
+                    <div class="tw-track-actions">
+                        <span style="font-size:0.875rem;color:var(--tw-muted);">
+                            @if($order->payment_status === 'rejected')
+                                Bukti pembayaran sebelumnya ditolak. Silakan unggah ulang bukti transfer yang valid.
+                            @else
+                                Belum mengunggah bukti transfer?
+                            @endif
+                        </span>
+                        <a href="{{ route('payment.proof', $order->order_number) }}" class="tw-btn-dark">
+                            Upload Bukti Bayar
+                        </a>
+                    </div>
                 @endif
-            </div>
-        </div>
-    @endif
+            </section>
+        @endif
+    </div>
 </main>
 @endsection

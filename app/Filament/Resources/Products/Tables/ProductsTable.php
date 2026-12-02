@@ -33,7 +33,7 @@ class ProductsTable
                     ->numeric()
                     ->sortable(),
                 IconColumn::make('is_featured')
-                    ->label('Featured')
+                    ->label('Unggulan')
                     ->boolean(),
             ])
             ->filters([
@@ -42,7 +42,7 @@ class ProductsTable
                     ->label('Kategori'),
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()->modalWidth('5xl'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

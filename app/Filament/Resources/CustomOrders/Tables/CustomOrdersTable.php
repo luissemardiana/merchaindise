@@ -20,7 +20,8 @@ class CustomOrdersTable
                     ->searchable(),
                 TextColumn::make('category_key')
                     ->label('Kategori')
-                    ->badge(),
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => ucfirst($state)),
                 TextColumn::make('whatsapp')
                     ->label('WhatsApp'),
                 TextColumn::make('quantity')
@@ -28,7 +29,14 @@ class CustomOrdersTable
                     ->numeric(),
                 TextColumn::make('status')
                     ->label('Status')
-                    ->badge(),
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'consultation' => 'Konsultasi',
+                        'quoted' => 'Penawaran Dikirim',
+                        'confirmed' => 'Dikonfirmasi',
+                        'completed' => 'Selesai',
+                        default => $state,
+                    }),
                 TextColumn::make('created_at')
                     ->label('Tanggal')
                     ->dateTime('d M Y H:i')

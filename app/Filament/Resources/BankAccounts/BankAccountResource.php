@@ -26,6 +26,10 @@ class BankAccountResource extends Resource
 
     protected static ?string $navigationLabel = 'Rekening Bank';
 
+    protected static ?string $modelLabel = 'Rekening Bank';
+
+    protected static ?string $pluralModelLabel = 'Rekening Bank';
+
     public static function form(Schema $schema): Schema
     {
         return $schema

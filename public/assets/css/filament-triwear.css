@@ -1,0 +1,188 @@
+/* MBAUNIFORM Filament Admin Theme — aligned with triwear-landing.css */
+:root {
+    --tw-ink: #141414;
+    --tw-ink-soft: #2b2b2b;
+    --tw-muted: #555555;
+    --tw-studio-top: #eeece6;
+    --tw-studio-mid: #f7f6f2;
+    --tw-border: #e5e2dc;
+}
+
+body.fi-body {
+    background-color: var(--tw-studio-mid);
+    color: var(--tw-ink);
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+/* Login / Auth simple layout */
+.fi-simple-layout {
+    background: linear-gradient(180deg, var(--tw-studio-top) 0%, var(--tw-studio-mid) 65%, #ffffff 100%);
+}
+
+.fi-simple-main {
+    background: #ffffff;
+    border: 1px solid var(--tw-border);
+    border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(20, 20, 20, 0.05);
+}
+
+/* Topbar & Sidebar */
+.fi-topbar > nav {
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid var(--tw-border);
+    box-shadow: none;
+}
+
+.fi-sidebar {
+    background: #ffffff;
+    border-right: 1px solid var(--tw-border);
+}
+
+.fi-sidebar-header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--tw-border);
+}
+
+.fi-sidebar-item-button {
+    border-radius: 10px;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.fi-sidebar-item-active > .fi-sidebar-item-button {
+    background-color: var(--tw-ink);
+    color: #ffffff;
+}
+
+.fi-sidebar-item-active > .fi-sidebar-item-button .fi-sidebar-item-label,
+.fi-sidebar-item-active > .fi-sidebar-item-button .fi-sidebar-item-icon {
+    color: #ffffff;
+}
+
+/* Brand Logo matching landing page header */
+.fi-logo {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+}
+
+.tw-admin-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--tw-ink);
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.tw-admin-brand-mark {
+    width: 22px;
+    height: 22px;
+    display: block;
+    flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+    .fi-sidebar:not(.fi-sidebar-open) .tw-admin-brand-text {
+        display: none;
+    }
+}
+
+/* Cards, Sections, Stats, and Tables */
+.fi-section:not(.fi-section-not-contained),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-wi-account .fi-section {
+    background: #ffffff;
+    border: 1px solid var(--tw-border);
+    border-radius: 20px;
+    box-shadow: none;
+}
+
+.fi-wi-stats-overview .fi-section,
+.fi-wi-stats-overview .fi-section-not-contained {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
+.fi-wi-stats-overview-stat {
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-shadow: 0 0 #0000;
+    background: #ffffff;
+    border: 1px solid var(--tw-border);
+    border-radius: 20px;
+    box-shadow: none;
+}
+
+.fi-ta-header-ctn,
+.fi-ta-header-toolbar {
+    border-color: #efede7;
+}
+
+/* Primary Buttons matching .tw-btn-dark */
+.fi-btn.fi-color-primary {
+    background-color: var(--tw-ink);
+    color: #ffffff;
+    border-radius: 12px;
+    font-weight: 700;
+    box-shadow: none;
+}
+
+.fi-btn.fi-color-primary:hover {
+    background-color: var(--tw-ink-soft);
+}
+
+.fi-btn {
+    border-radius: 12px;
+}
+
+/* Modals */
+.fi-modal-window {
+    background: #ffffff;
+    border: 1px solid var(--tw-border);
+    border-radius: 22px;
+    box-shadow: 0 20px 50px rgba(20, 20, 20, 0.12);
+}
+
+.fi-modal-header {
+    border-bottom: 1px solid #efede7;
+}
+
+.fi-modal-footer {
+    border-top: 1px solid #efede7;
+}
+
+/* Inputs & Selects matching .tw-form-control */
+.fi-input-wrp {
+    border: 1px solid #c9c4ba;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fi-input-wrp:hover {
+    border-color: #9e988c;
+}
+
+.fi-input-wrp:focus-within {
+    border-color: var(--tw-ink);
+    box-shadow: 0 0 0 3px rgba(20, 20, 20, 0.08);
+}
+
+.fi-input,
+.fi-select-input {
+    color: var(--tw-ink);
+}
+
+/* Page Headings */
+.fi-header-heading {
+    color: var(--tw-ink);
+    letter-spacing: -0.02em;
+    font-weight: 700;
+}

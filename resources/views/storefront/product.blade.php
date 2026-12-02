@@ -10,7 +10,7 @@
     $mainImg = match ($product->slug) {
         'varsity-triwear-26' => asset('assets/images/hmp-ugm-work-jacket.png'),
         'batik-akademia' => asset('assets/images/batik-couple.png'),
-        default => $product->images->first()?->image_url ?? asset('assets/images/custom-apparel.png'),
+        default => $product->images->first()?->resolved_url ?? asset('assets/images/custom-apparel.png'),
     };
 @endphp
 
@@ -39,8 +39,8 @@
                         <img src="{{ $mainImg }}" alt="{{ $displayName }}">
                     </button>
                     @foreach($product->images as $img)
-                        <button type="button" class="tw-thumb-btn" data-thumb-src="{{ $img->image_url }}" aria-label="Tampilkan {{ $img->alt_text ?: 'foto produk' }}">
-                            <img src="{{ $img->image_url }}" alt="{{ $img->alt_text ?: $displayName }}">
+                        <button type="button" class="tw-thumb-btn" data-thumb-src="{{ $img->resolved_url }}" aria-label="Tampilkan {{ $img->alt_text ?: 'foto produk' }}">
+                            <img src="{{ $img->resolved_url }}" alt="{{ $img->alt_text ?: $displayName }}">
                         </button>
                     @endforeach
                 </div>
@@ -101,7 +101,11 @@
 
                 <div class="tw-form-group">
                     <label for="quantity-input" class="tw-form-label">Jumlah</label>
-                    <input id="quantity-input" type="number" name="quantity" value="1" min="1" max="100" class="tw-qty-input">
+                    <div class="tw-qty-stepper">
+                        <button type="button" class="tw-qty-step-btn" id="qty-dec" aria-label="Kurangi jumlah">&minus;</button>
+                        <input id="quantity-input" type="number" name="quantity" value="1" min="1" max="100" class="tw-qty-step-input">
+                        <button type="button" class="tw-qty-step-btn" id="qty-inc" aria-label="Tambah jumlah">+</button>
+                    </div>
                 </div>
 
                 <button type="submit" class="tw-btn-dark" style="width:100%;margin-top:8px;">
@@ -160,6 +164,25 @@
                 btn.classList.add('is-active');
             });
         });
+
+        const qtyInput = document.getElementById('quantity-input');
+        const qtyDec = document.getElementById('qty-dec');
+        const qtyInc = document.getElementById('qty-inc');
+        if (qtyInput && qtyDec && qtyInc) {
+            function setQty(val) {
+                const parsed = parseInt(val, 10);
+                qtyInput.value = Number.isNaN(parsed) ? 1 : Math.max(1, Math.min(100, parsed));
+            }
+            qtyDec.addEventListener('click', function () {
+                setQty((parseInt(qtyInput.value, 10) || 1) - 1);
+            });
+            qtyInc.addEventListener('click', function () {
+                setQty((parseInt(qtyInput.value, 10) || 1) + 1);
+            });
+            qtyInput.addEventListener('change', function () {
+                setQty(qtyInput.value);
+            });
+        }
     })();
 </script>
 @endpush
