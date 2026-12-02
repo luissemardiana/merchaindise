@@ -20,10 +20,10 @@
             <div class="tw-cart-list">
                 @foreach($cart as $key => $item)
                     @php
-                        $thumb = match ($item['slug'] ?? '') {
+                        $thumb = $item['image'] ?: match ($item['slug'] ?? '') {
                             'varsity-triwear-26' => asset('assets/images/hmp-ugm-work-jacket.png'),
                             'batik-akademia' => asset('assets/images/batik-couple.png'),
-                            default => $item['image'] ?: asset('assets/images/custom-apparel.png'),
+                            default => asset('assets/images/custom-apparel.png'),
                         };
                     @endphp
                     <div class="tw-cart-item">

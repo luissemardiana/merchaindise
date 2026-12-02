@@ -56,6 +56,12 @@ class PaymentsTable
                     ]),
             ])
             ->recordActions([
+                Action::make('view_proof')
+                    ->label('Lihat Bukti')
+                    ->icon(Heroicon::OutlinedEye)
+                    ->color('gray')
+                    ->visible(fn (Payment $record): bool => filled($record->proof_path))
+                    ->url(fn (Payment $record): string => asset('storage/' . ltrim((string) $record->proof_path, '/')), shouldOpenInNewTab: true),
                 Action::make('approve')
                     ->label('Setujui')
                     ->icon(Heroicon::OutlinedCheckCircle)

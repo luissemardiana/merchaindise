@@ -27,10 +27,10 @@
         <div class="tw-catalog-grid">
             @foreach($products as $p)
                 @php
-                    $img = match ($p->slug) {
+                    $img = $p->images->first()?->resolved_url ?? match ($p->slug) {
                         'varsity-triwear-26' => asset('assets/images/hmp-ugm-work-jacket.png'),
                         'batik-akademia' => asset('assets/images/batik-couple.png'),
-                        default => $p->images->first()?->resolved_url ?? asset('assets/images/custom-apparel.png'),
+                        default => asset('assets/images/custom-apparel.png'),
                     };
                     $displayName = match ($p->slug) {
                         'varsity-triwear-26' => 'JaketMBA',
