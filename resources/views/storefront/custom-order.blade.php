@@ -15,7 +15,7 @@
                 'key' => 'jaket',
                 'label' => 'Custom Jaket',
                 'desc' => 'Jaket kerja, varsity, atau outerwear organisasi dengan pilihan bahan dan bordir.',
-                'image' => asset('assets/images/hmp-ugm-work-jacket.png'),
+                'image' => asset('assets/images/hmp-ugm-work-jacket.png') . '?v=' . filemtime(public_path('assets/images/hmp-ugm-work-jacket.png')),
             ],
             [
                 'key' => 'batik',
