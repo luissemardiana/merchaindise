@@ -60,10 +60,10 @@
     @php
         $tabItems = [];
         foreach ($featured->take(3) as $p) {
-            $img = match ($p->slug) {
+            $img = $p->images->first()?->resolved_url ?? match ($p->slug) {
                 'varsity-triwear-26' => asset('assets/images/hmp-ugm-work-jacket.png'),
                 'batik-akademia' => asset('assets/images/batik-couple.png'),
-                default => $p->images->first()?->resolved_url ?? asset('assets/images/custom-apparel.png'),
+                default => asset('assets/images/custom-apparel.png'),
             };
             $displayTitle = match ($p->slug) {
                 'varsity-triwear-26' => 'JaketMBA',

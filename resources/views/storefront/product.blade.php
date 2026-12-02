@@ -7,10 +7,10 @@
         'identity-heavy-tee' => 'KaosMBA',
         default => $product->name,
     };
-    $mainImg = match ($product->slug) {
+    $mainImg = $product->images->first()?->resolved_url ?? match ($product->slug) {
         'varsity-triwear-26' => asset('assets/images/hmp-ugm-work-jacket.png'),
         'batik-akademia' => asset('assets/images/batik-couple.png'),
-        default => $product->images->first()?->resolved_url ?? asset('assets/images/custom-apparel.png'),
+        default => asset('assets/images/custom-apparel.png'),
     };
 @endphp
 
