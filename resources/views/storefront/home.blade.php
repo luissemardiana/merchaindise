@@ -19,12 +19,9 @@
             <div class="tw-hero-scrim" aria-hidden="true"></div>
             <div class="tw-hero-center tw-reveal">
                 <h1 id="hero-title" class="tw-hero-title">
-                    Wear what<br>
-                    <em>moves</em> you.
+                    Uniform Shows<br>
+                    <em>Who</em> You Are.
                 </h1>
-                <p class="tw-hero-lead">
-                    Tiga essential pieces untuk membawa identitas kampusmu. Dibuat dengan material yang terasa istimewa dan desain yang tidak cepat usang.
-                </p>
                 <div class="tw-hero-actions">
                     <a class="tw-btn-dark" href="#showcase">Lihat Koleksi</a>
                 </div>
@@ -35,8 +32,8 @@
     {{-- Running Text --}}
     @php
         $marqueeItems = [
-            'Pre-order JaketMBA dibuka 1-5 November 2026',
-            'Koleksi MBAUNIFORM: JaketMBA, Batik Angkatan & KaosMBA',
+            'Pre-order Jaket MBA dibuka 1-5 November 2026',
+            'Koleksi MBAUNIFORM: Jaket MBA, Batik Angkatan & Kaos MBA',
             'Melayani Custom Apparel untuk Himpunan, Organisasi & Angkatan',
             'Tersedia Pilihan Cutting, Motif & Panduan Size Chart Lengkap',
         ];
@@ -66,9 +63,9 @@
                 default => asset('assets/images/custom-apparel.png'),
             };
             $displayTitle = match ($p->slug) {
-                'varsity-triwear-26' => 'JaketMBA',
+                'varsity-triwear-26' => 'Jaket MBA',
                 'batik-akademia' => 'Batik Angkatan',
-                'identity-heavy-tee' => 'KaosMBA',
+                'identity-heavy-tee' => 'Kaos MBA',
                 default => $p->name,
             };
             $tabItems[] = [

@@ -10,7 +10,7 @@
     @unless(request()->routeIs('home'))
         <script src="https://cdn.tailwindcss.com"></script>
     @endunless
-    <link rel="stylesheet" href="{{ asset('assets/css/triwear-landing.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/triwear-landing.css') }}?v={{ filemtime(public_path('assets/css/triwear-landing.css')) }}">
     @stack('styles')
 </head>
 <body class="tw-body @if(request()->routeIs('home')) tw-home-canvas @endif">
@@ -34,7 +34,6 @@
                 <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Beranda</a>
                 <a href="{{ route('shop') }}" @if(request()->routeIs('shop', 'product')) aria-current="page" @endif>Koleksi</a>
                 <a href="{{ route('custom.order') }}" @if(request()->routeIs('custom.order')) aria-current="page" @endif>Custom</a>
-                <a href="{{ route('track') }}" @if(request()->routeIs('track', 'payment.proof')) aria-current="page" @endif>Lacak Pesanan</a>
             </nav>
 
             <div class="tw-header-actions">
@@ -58,7 +57,6 @@
                 <a href="{{ route('home') }}">Beranda</a>
                 <a href="{{ route('shop') }}">Koleksi</a>
                 <a href="{{ route('custom.order') }}">Custom</a>
-                <a href="{{ route('track') }}">Lacak Pesanan</a>
             </nav>
         </div>
     </header>
@@ -82,12 +80,11 @@
         <div class="tw-container tw-footer-inner">
             <div>
                 <div class="tw-footer-brand">MBAUNIFORM</div>
-                <p class="tw-footer-tagline">Jaket kampus, batik angkatan, dan custom apparel untuk organisasi.</p>
+                <p class="tw-footer-tagline">Jaket kampus, batik angkatan, dan custom model semua baju.</p>
             </div>
             <nav class="tw-footer-links" aria-label="Tautan footer">
                 <a href="{{ route('shop') }}">Koleksi</a>
                 <a href="{{ route('custom.order') }}">Custom</a>
-                <a href="{{ route('track') }}">Lacak Pesanan</a>
                 <a href="{{ route('cart') }}">Keranjang</a>
                 <a href="https://wa.me/{{ rawurlencode($footerWa) }}" target="_blank" rel="noopener">WhatsApp Admin</a>
             </nav>

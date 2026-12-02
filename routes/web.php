@@ -18,5 +18,4 @@ Route::post('/checkout', [StorefrontController::class, 'processCheckout'])->name
 Route::get('/payment-proof/{orderNumber}', [StorefrontController::class, 'paymentProof'])->name('payment.proof');
 Route::post('/payment-proof/{orderNumber}', [StorefrontController::class, 'submitPaymentProof'])->name('payment.proof.submit');
 
-Route::get('/track', [StorefrontController::class, 'track'])->name('track');
 Route::get('/custom-order', [StorefrontController::class, 'customOrder'])->name('custom.order');

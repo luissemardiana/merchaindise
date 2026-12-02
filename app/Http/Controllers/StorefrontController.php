@@ -154,7 +154,6 @@ class StorefrontController extends Controller
 
         $validated = $request->validate([
             'full_name' => 'required|string|max:150',
-            'email' => 'required|email|max:190',
             'whatsapp' => 'required|string|max:30',
             'address' => 'required|string',
             'customer_note' => 'nullable|string',
@@ -165,7 +164,6 @@ class StorefrontController extends Controller
         $order = DB::transaction(function () use ($validated, $cart, $total) {
             $customer = Customer::create([
                 'full_name' => $validated['full_name'],
-                'email' => $validated['email'],
                 'whatsapp' => $validated['whatsapp'],
                 'address' => $validated['address'],
             ]);
@@ -221,8 +219,9 @@ class StorefrontController extends Controller
             ->firstOrFail();
 
         $banks = BankAccount::where('is_active', true)->get();
+        $whatsappNumber = SiteSetting::getValue('whatsapp_number', '6285600604388');
 
-        return view('storefront.payment-proof', compact('order', 'banks'));
+        return view('storefront.payment-proof', compact('order', 'banks', 'whatsappNumber'));
     }
 
     public function submitPaymentProof(Request $request, string $orderNumber)
@@ -250,21 +249,7 @@ class StorefrontController extends Controller
             'payment_status' => 'waiting_verification',
         ]);
 
-        return redirect()->route('track', ['order' => $order->order_number]);
-    }
-
-    public function track(Request $request)
-    {
-        $orderNumber = $request->query('order');
-        $order = null;
-
-        if ($orderNumber) {
-            $order = Order::with(['customer', 'items', 'payments'])
-                ->where('order_number', $orderNumber)
-                ->first();
-        }
-
-        return view('storefront.track', compact('order', 'orderNumber'));
+        return redirect()->route('payment.proof', ['orderNumber' => $order->order_number]);
     }
 
     public function customOrder()

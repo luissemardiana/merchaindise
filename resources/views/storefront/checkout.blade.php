@@ -33,11 +33,6 @@
             </div>
 
             <div class="tw-form-group">
-                <label for="email" class="tw-form-label">Email</label>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" placeholder="email@example.com" required class="tw-form-control">
-            </div>
-
-            <div class="tw-form-group">
                 <label for="whatsapp" class="tw-form-label">No. WhatsApp</label>
                 <input id="whatsapp" type="text" name="whatsapp" value="{{ old('whatsapp') }}" placeholder="08xxxxxxxxxx" required class="tw-form-control">
             </div>
