@@ -20,11 +20,13 @@ jobs:
           script: |
             set -e
             cd ${{ secrets.VPS_APP_DIR }}
+            HOST_UID=$(id -u)
+            HOST_GID=$(id -g)
+            docker compose exec -T app chown ${HOST_UID}:${HOST_GID} /var/www/html/storage/app/public /var/www/html/storage/app/public/.gitignore || true
             git fetch origin main
             git reset --hard origin/main
             docker compose up -d --build
-            docker compose exec -T app chown -R www-data:www-data /var/www/html/storage/app/public
-            docker compose exec -T app chmod -R 775 /var/www/html/storage/app/public
+            docker compose exec -T app sh -c "mkdir -p /var/www/html/storage/app/public/products /var/www/html/storage/app/public/categories /var/www/html/storage/app/public/payment-proofs && chown -R www-data:www-data /var/www/html/storage/app/public/products /var/www/html/storage/app/public/categories /var/www/html/storage/app/public/payment-proofs && chmod -R 775 /var/www/html/storage/app/public/products /var/www/html/storage/app/public/categories /var/www/html/storage/app/public/payment-proofs && chown ${HOST_UID}:${HOST_GID} /var/www/html/storage/app/public /var/www/html/storage/app/public/.gitignore && chmod 777 /var/www/html/storage/app/public"
             docker compose exec -T app php artisan migrate --force
             docker compose exec -T app php artisan optimize
             docker image prune -f
