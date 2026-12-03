@@ -12,6 +12,15 @@
         'batik-akademia' => asset('assets/images/batik-couple.png'),
         default => asset('assets/images/custom-apparel.png'),
     };
+    $galleryImages = $product->images->isNotEmpty()
+        ? $product->images->map(fn ($img) => [
+            'url' => $img->resolved_url,
+            'alt' => $img->alt_text ?: $displayName,
+        ])->values()
+        : collect([[
+            'url' => $mainImg,
+            'alt' => $displayName,
+        ]]);
 @endphp
 
 @section('title', $displayName)
@@ -23,24 +32,44 @@
     <div class="tw-product-layout">
         <div class="tw-gallery-stage tw-reveal">
             <div class="tw-gallery-main">
-                <img
-                    id="main-product-img"
-                    src="{{ $mainImg }}"
-                    alt="{{ $displayName }}"
-                    width="720"
-                    height="780"
-                    fetchpriority="high"
+                <button
+                    type="button"
+                    id="mobile-img-preview-btn"
+                    class="tw-gallery-preview-trigger"
+                    aria-label="Perbesar preview foto {{ $displayName }}"
                 >
+                    <img
+                        id="main-product-img"
+                        src="{{ $mainImg }}"
+                        alt="{{ $displayName }}"
+                        width="720"
+                        height="780"
+                        fetchpriority="high"
+                    >
+                    <span class="tw-mobile-zoom-hint" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="7"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            <line x1="11" y1="8" x2="11" y2="14"/>
+                            <line x1="8" y1="11" x2="14" y2="11"/>
+                        </svg>
+                        <span>Perbesar</span>
+                    </span>
+                </button>
             </div>
 
-            @if($product->images->count() > 1)
+            @if($galleryImages->count() > 1)
                 <div class="tw-gallery-thumbs" role="group" aria-label="Galeri foto {{ $displayName }}">
-                    <button type="button" class="tw-thumb-btn is-active" data-thumb-src="{{ $mainImg }}" aria-label="Tampilkan foto utama">
-                        <img src="{{ $mainImg }}" alt="{{ $displayName }}">
-                    </button>
-                    @foreach($product->images as $img)
-                        <button type="button" class="tw-thumb-btn" data-thumb-src="{{ $img->resolved_url }}" aria-label="Tampilkan {{ $img->alt_text ?: 'foto produk' }}">
-                            <img src="{{ $img->resolved_url }}" alt="{{ $img->alt_text ?: $displayName }}">
+                    @foreach($galleryImages as $idx => $img)
+                        <button
+                            type="button"
+                            class="tw-thumb-btn {{ $idx === 0 ? 'is-active' : '' }}"
+                            data-thumb-src="{{ $img['url'] }}"
+                            data-thumb-alt="{{ $img['alt'] }}"
+                            data-thumb-index="{{ $idx }}"
+                            aria-label="Tampilkan {{ $img['alt'] }}"
+                        >
+                            <img src="{{ $img['url'] }}" alt="{{ $img['alt'] }}">
                         </button>
                     @endforeach
                 </div>
@@ -52,26 +81,12 @@
                 $descBlocks = $product->description
                     ? array_values(array_filter(preg_split("/\r?\n\r?\n/", trim((string) $product->description)) ?: []))
                     : [];
-                $leadDesc = $descBlocks[0] ?? null;
-                $detailBlocks = array_slice($descBlocks, 1);
-                $leadIsSingleLineCare = $leadDesc && str_starts_with(trim($leadDesc), 'Perawatan:');
             @endphp
 
             <section class="tw-product-panel" aria-label="Informasi pembelian produk">
                 <p class="tw-product-panel-cat">{{ $product->category?->name ?? 'Koleksi' }}</p>
                 <h1>{{ $displayName }}</h1>
                 <p class="tw-product-panel-price">Rp {{ number_format((float) $product->price, 0, ',', '.') }}</p>
-
-                @if($product->material)
-                    <div class="tw-product-material">
-                        <span class="tw-material-label">Bahan Utama</span>
-                        <strong>{{ $product->material }}</strong>
-                    </div>
-                @endif
-
-                @if($leadDesc && !$leadIsSingleLineCare)
-                    <p class="tw-product-lead">{{ $leadDesc }}</p>
-                @endif
 
                 <form action="{{ route('cart.add') }}" method="POST" class="tw-product-form">
                     @csrf
@@ -131,37 +146,47 @@
                 </form>
             </section>
 
-            @if(!empty($detailBlocks))
+            @if($product->material || !empty($descBlocks))
                 <section class="tw-product-info-card" aria-labelledby="spec-card-title">
-                    <h2 id="spec-card-title" class="tw-info-card-title">Detail &amp; Spesifikasi</h2>
-                    <div class="tw-product-desc-rich">
-                        @foreach($detailBlocks as $block)
-                            @php
-                                $lines = array_values(array_filter(array_map('trim', preg_split("/\r?\n/", $block) ?: [])));
-                                $bulletLines = array_values(array_filter($lines, fn ($l) => str_starts_with($l, '- ')));
-                                $textLines = array_values(array_filter($lines, fn ($l) => ! str_starts_with($l, '- ')));
-                            @endphp
-                            @if(!empty($textLines))
+                    <h2 id="spec-card-title" class="tw-info-card-title">Deskripsi &amp; Spesifikasi</h2>
+
+                    @if($product->material)
+                        <div class="tw-product-material">
+                            <span class="tw-material-label">Bahan Utama</span>
+                            <strong>{{ $product->material }}</strong>
+                        </div>
+                    @endif
+
+                    @if(!empty($descBlocks))
+                        <div class="tw-product-desc-rich">
+                            @foreach($descBlocks as $block)
                                 @php
-                                    $joined = implode(' ', $textLines);
+                                    $lines = array_values(array_filter(array_map('trim', preg_split("/\r?\n/", $block) ?: [])));
+                                    $bulletLines = array_values(array_filter($lines, fn ($l) => str_starts_with($l, '- ')));
+                                    $textLines = array_values(array_filter($lines, fn ($l) => ! str_starts_with($l, '- ')));
                                 @endphp
-                                @if(!empty($bulletLines))
-                                    <p class="tw-product-spec-heading">{{ $joined }}</p>
-                                @elseif(str_starts_with($joined, 'Perawatan:'))
-                                    <p class="tw-product-care"><strong>Perawatan:</strong> {{ trim(substr($joined, strlen('Perawatan:'))) }}</p>
-                                @else
-                                    <p>{{ $joined }}</p>
+                                @if(!empty($textLines))
+                                    @php
+                                        $joined = implode(' ', $textLines);
+                                    @endphp
+                                    @if(!empty($bulletLines))
+                                        <p class="tw-product-spec-heading">{{ $joined }}</p>
+                                    @elseif(str_starts_with($joined, 'Perawatan:'))
+                                        <p class="tw-product-care"><strong>Perawatan:</strong> {{ trim(substr($joined, strlen('Perawatan:'))) }}</p>
+                                    @else
+                                        <p>{{ $joined }}</p>
+                                    @endif
                                 @endif
-                            @endif
-                            @if(!empty($bulletLines))
-                                <ul class="tw-product-spec-list">
-                                    @foreach($bulletLines as $bullet)
-                                        <li>{{ ltrim(substr($bullet, 2)) }}</li>
-                                    @endforeach
-                                </ul>
-                            @endif
-                        @endforeach
-                    </div>
+                                @if(!empty($bulletLines))
+                                    <ul class="tw-product-spec-list">
+                                        @foreach($bulletLines as $bullet)
+                                            <li>{{ ltrim(substr($bullet, 2)) }}</li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                            @endforeach
+                        </div>
+                    @endif
                 </section>
             @endif
 
@@ -260,6 +285,43 @@
         </div>
     </div>
 </main>
+
+<div
+    id="mobile-img-lightbox"
+    class="tw-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Preview foto {{ $displayName }}"
+    hidden
+>
+    <div class="tw-lightbox-bar">
+        <div class="tw-lightbox-title-wrap">
+            <strong class="tw-lightbox-title">{{ $displayName }}</strong>
+            <span id="lightbox-counter" class="tw-lightbox-counter" @if($galleryImages->count() <= 1) hidden @endif>
+                1 / {{ $galleryImages->count() }}
+            </span>
+        </div>
+        <div class="tw-lightbox-controls">
+            <button type="button" id="lightbox-zoom-btn" class="tw-lightbox-icon-btn" aria-label="Perbesar atau perkecil gambar">
+                Zoom
+            </button>
+            <button type="button" id="lightbox-close-btn" class="tw-lightbox-close-btn" aria-label="Tutup preview">
+                &times;
+            </button>
+        </div>
+    </div>
+
+    <div id="lightbox-stage" class="tw-lightbox-stage">
+        <img id="lightbox-img" src="{{ $mainImg }}" alt="{{ $displayName }}">
+    </div>
+
+    @if($galleryImages->count() > 1)
+        <div class="tw-lightbox-footer">
+            <button type="button" id="lightbox-prev-btn" class="tw-lightbox-nav-btn" aria-label="Foto sebelumnya">&larr; Sebelumnya</button>
+            <button type="button" id="lightbox-next-btn" class="tw-lightbox-nav-btn" aria-label="Foto berikutnya">Berikutnya &rarr;</button>
+        </div>
+    @endif
+</div>
 @endsection
 
 @push('scripts')
@@ -276,13 +338,158 @@
 
         const mainImg = document.getElementById('main-product-img');
         const thumbBtns = Array.from(document.querySelectorAll('[data-thumb-src]'));
-        thumbBtns.forEach(function (btn) {
+        const galleryItems = @json($galleryImages);
+        let activeImageIndex = 0;
+
+        function selectGalleryIndex(idx) {
+            if (!galleryItems.length) return;
+            activeImageIndex = ((idx % galleryItems.length) + galleryItems.length) % galleryItems.length;
+            const current = galleryItems[activeImageIndex];
+            if (mainImg && current) {
+                mainImg.src = current.url;
+                mainImg.alt = current.alt;
+            }
+            thumbBtns.forEach(function (b, bIdx) {
+                b.classList.toggle('is-active', bIdx === activeImageIndex);
+            });
+        }
+
+        thumbBtns.forEach(function (btn, idx) {
             btn.addEventListener('click', function () {
-                if (mainImg) mainImg.src = btn.dataset.thumbSrc;
-                thumbBtns.forEach(function (b) { b.classList.remove('is-active'); });
-                btn.classList.add('is-active');
+                selectGalleryIndex(idx);
             });
         });
+
+        const mobileMediaQuery = window.matchMedia('(max-width: 919px)');
+        const previewBtn = document.getElementById('mobile-img-preview-btn');
+        const lightbox = document.getElementById('mobile-img-lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxStage = document.getElementById('lightbox-stage');
+        const lightboxCounter = document.getElementById('lightbox-counter');
+        const lightboxZoomBtn = document.getElementById('lightbox-zoom-btn');
+        const lightboxCloseBtn = document.getElementById('lightbox-close-btn');
+        const lightboxPrevBtn = document.getElementById('lightbox-prev-btn');
+        const lightboxNextBtn = document.getElementById('lightbox-next-btn');
+        let isZoomed = false;
+
+        function updateLightboxImage() {
+            if (!lightboxImg) return;
+            const item = galleryItems[activeImageIndex] || {
+                url: mainImg ? mainImg.src : '',
+                alt: mainImg ? mainImg.alt : '',
+            };
+            lightboxImg.src = item.url;
+            lightboxImg.alt = item.alt;
+            if (lightboxCounter && galleryItems.length > 1) {
+                lightboxCounter.textContent = (activeImageIndex + 1) + ' / ' + galleryItems.length;
+            }
+        }
+
+        function setZoom(zoomed) {
+            isZoomed = zoomed;
+            if (lightboxStage) {
+                lightboxStage.classList.toggle('is-zoomed', zoomed);
+            }
+            if (lightboxZoomBtn) {
+                lightboxZoomBtn.textContent = zoomed ? '1x' : 'Zoom';
+                lightboxZoomBtn.classList.toggle('is-active', zoomed);
+            }
+        }
+
+        function openLightbox() {
+            if (!mobileMediaQuery.matches || !lightbox) return;
+            updateLightboxImage();
+            setZoom(false);
+            lightbox.hidden = false;
+            document.body.style.overflow = 'hidden';
+            if (lightboxCloseBtn) lightboxCloseBtn.focus();
+        }
+
+        function closeLightbox() {
+            if (!lightbox || lightbox.hidden) return;
+            lightbox.hidden = true;
+            setZoom(false);
+            document.body.style.overflow = '';
+            if (previewBtn) previewBtn.focus();
+        }
+
+        if (previewBtn && lightbox) {
+            previewBtn.addEventListener('click', function () {
+                if (mobileMediaQuery.matches) {
+                    openLightbox();
+                }
+            });
+
+            if (lightboxCloseBtn) {
+                lightboxCloseBtn.addEventListener('click', closeLightbox);
+            }
+
+            if (lightboxZoomBtn) {
+                lightboxZoomBtn.addEventListener('click', function () {
+                    setZoom(!isZoomed);
+                });
+            }
+
+            if (lightboxImg) {
+                lightboxImg.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    setZoom(!isZoomed);
+                });
+            }
+
+            if (lightboxStage) {
+                lightboxStage.addEventListener('click', function (e) {
+                    if (e.target === lightboxStage) {
+                        closeLightbox();
+                    }
+                });
+            }
+
+            if (lightboxPrevBtn) {
+                lightboxPrevBtn.addEventListener('click', function () {
+                    selectGalleryIndex(activeImageIndex - 1);
+                    updateLightboxImage();
+                    setZoom(false);
+                });
+            }
+
+            if (lightboxNextBtn) {
+                lightboxNextBtn.addEventListener('click', function () {
+                    selectGalleryIndex(activeImageIndex + 1);
+                    updateLightboxImage();
+                    setZoom(false);
+                });
+            }
+
+            let touchStartX = 0;
+            if (lightboxStage && galleryItems.length > 1) {
+                lightboxStage.addEventListener('touchstart', function (e) {
+                    if (isZoomed || e.touches.length !== 1) return;
+                    touchStartX = e.touches[0].clientX;
+                }, { passive: true });
+                lightboxStage.addEventListener('touchend', function (e) {
+                    if (isZoomed || !touchStartX || e.changedTouches.length !== 1) return;
+                    const deltaX = e.changedTouches[0].clientX - touchStartX;
+                    touchStartX = 0;
+                    if (Math.abs(deltaX) > 48) {
+                        selectGalleryIndex(activeImageIndex + (deltaX < 0 ? 1 : -1));
+                        updateLightboxImage();
+                    }
+                }, { passive: true });
+            }
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !lightbox.hidden) {
+                    closeLightbox();
+                }
+            });
+
+            mobileMediaQuery.addEventListener('change', function (e) {
+                if (!e.matches) {
+                    closeLightbox();
+                }
+            });
+        }
 
         const qtyInput = document.getElementById('quantity-input');
         const qtyDec = document.getElementById('qty-dec');
