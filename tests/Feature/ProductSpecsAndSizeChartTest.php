@@ -34,6 +34,8 @@ class ProductSpecsAndSizeChartTest extends TestCase
             ->assertSee('Lebar Dada')
             ->assertSee('Bahu')
             ->assertSee('Lengan')
+            ->assertSee('mobile-img-preview-btn')
+            ->assertSee('mobile-img-lightbox')
             ->assertDontSee('P - Panjang')
             ->assertDontSee('L - Lebar');
 
