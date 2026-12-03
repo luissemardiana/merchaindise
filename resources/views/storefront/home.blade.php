@@ -68,12 +68,15 @@
                 'identity-heavy-tee' => 'Kaos MBA',
                 default => $p->name,
             };
+            $summaryDesc = $p->description
+                ? trim(\Illuminate\Support\Str::before((string) $p->description, "\n\n"))
+                : 'Koleksi apparel kampus dengan potongan terukur dan bahan pilihan.';
             $tabItems[] = [
                 'id' => 'tab-' . $p->slug,
                 'label' => $displayTitle,
                 'sub' => $p->category?->name ?? 'Koleksi',
                 'title' => $displayTitle,
-                'desc' => $p->description ?: 'Koleksi apparel kampus dengan potongan terukur dan bahan pilihan.',
+                'desc' => $summaryDesc,
                 'meta' => $p->material ? 'Bahan: ' . $p->material : 'Stok tersedia: ' . $p->stock,
                 'price' => 'Rp ' . number_format((float) $p->price, 0, ',', '.'),
                 'cta' => 'Pilih Ukuran & Pesan',

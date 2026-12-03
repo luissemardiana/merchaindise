@@ -12,6 +12,7 @@ use App\Models\ProductVariant;
 use App\Models\SiteSetting;
 use App\Models\Size;
 use App\Models\User;
+use App\Support\ProductCatalogData;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -33,19 +34,19 @@ class TriwearSeeder extends Seeder
             [
                 'slug' => 'jaket',
                 'name' => 'Jaket',
-                'description' => 'Silhouette kampus yang terstruktur dan berkarakter.',
+                'description' => 'Outerwear kampus berstruktur dengan material twill, denim, dan canvas.',
                 'image_url' => 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=900&q=85',
             ],
             [
                 'slug' => 'batik',
                 'name' => 'Batik',
-                'description' => 'Warisan motif, disusun untuk generasi berikutnya.',
+                'description' => 'Kemeja batik angkatan berbahan katun primisima lapis trikot.',
                 'image_url' => 'https://images.unsplash.com/photo-1598032895397-b9472444bf93?auto=format&fit=crop&w=900&q=85',
             ],
             [
                 'slug' => 'kaos',
                 'name' => 'Kaos',
-                'description' => 'Essential everyday dengan sikap kolektif.',
+                'description' => 'Kaos heavyweight cotton combed untuk aktivitas harian.',
                 'image_url' => 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85',
             ],
         ];
@@ -55,118 +56,15 @@ class TriwearSeeder extends Seeder
             $categoryMap[$cat['slug']] = Category::updateOrCreate(['slug' => $cat['slug']], $cat);
         }
 
-        $sizesData = [
-            ['code' => 'P_LENGTH', 'display_name' => 'P - Panjang', 'sort_order' => 1],
-            ['code' => 'L_WIDTH', 'display_name' => 'L - Lebar', 'sort_order' => 2],
-            ['code' => 'S', 'display_name' => 'S', 'sort_order' => 3],
-            ['code' => 'M', 'display_name' => 'M', 'sort_order' => 4],
-            ['code' => 'L', 'display_name' => 'L', 'sort_order' => 5],
-            ['code' => 'XL', 'display_name' => 'XL', 'sort_order' => 6],
-            ['code' => 'XXL', 'display_name' => 'XXL', 'sort_order' => 7],
-            ['code' => 'XXXL', 'display_name' => 'XXXL', 'sort_order' => 8],
-        ];
+        // Remove legacy axis-label rows if present so size dropdowns stay clean.
+        Size::whereIn('code', ['P_LENGTH', 'L_WIDTH'])->delete();
 
         $sizes = [];
-        foreach ($sizesData as $s) {
+        foreach (ProductCatalogData::sizes() as $s) {
             $sizes[] = Size::updateOrCreate(['code' => $s['code']], $s);
         }
 
-        $productsData = [
-            [
-                'category_slug' => 'jaket',
-                'name' => 'Jaket MBA',
-                'slug' => 'varsity-triwear-26',
-                'description' => 'Pre-order 1-5 November 2026. Model jaket resleting dengan kerah, warna blue navy, bahan superdenim dengan full furing, resleting depan berbahan logam, satu saku dada dengan resleting dan dua saku samping. Detail bordir berwarna putih. Tersedia dalam dua pilihan cutting: regular dan boxy.',
-                'material' => 'Blue navy superdenim dengan full furing',
-                'price' => 250000,
-                'stock' => 42,
-                'is_featured' => true,
-                'images' => [
-                    ['url' => 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1000&q=85', 'alt' => 'Jaket varsity depan', 'sort' => 1],
-                    ['url' => 'https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=1000&q=85', 'alt' => 'Jaket varsity detail', 'sort' => 2],
-                ],
-                'charts' => [
-                    ['label' => 'S', 'length_cm' => 66, 'width_cm' => 54, 'notes' => 'Regular fit', 'sort_order' => 1],
-                    ['label' => 'M', 'length_cm' => 68, 'width_cm' => 57, 'notes' => 'Regular fit', 'sort_order' => 2],
-                    ['label' => 'L', 'length_cm' => 70, 'width_cm' => 60, 'notes' => 'Regular fit', 'sort_order' => 3],
-                    ['label' => 'XL', 'length_cm' => 72, 'width_cm' => 63, 'notes' => 'Regular fit', 'sort_order' => 4],
-                ],
-                'variants' => [
-                    ['variant_type' => 'fit', 'variant_name' => 'Regular Fit', 'stock' => 20],
-                    ['variant_type' => 'fit', 'variant_name' => 'Boxy Fit', 'stock' => 22],
-                ],
-                'motifs' => [],
-            ],
-            [
-                'category_slug' => 'batik',
-                'name' => 'Batik Angkatan',
-                'slug' => 'batik-akademia',
-                'description' => 'Batik kontemporer dengan motif arsitektur kampus yang dirancang eksklusif.',
-                'material' => 'Katun primissima',
-                'price' => 365000,
-                'stock' => 36,
-                'is_featured' => true,
-                'images' => [
-                    ['url' => 'https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=1000&q=85', 'alt' => 'Batik Akademia', 'sort' => 1],
-                ],
-                'charts' => [
-                    ['label' => 'S', 'length_cm' => 68, 'width_cm' => 50, 'notes' => '', 'sort_order' => 1],
-                    ['label' => 'M', 'length_cm' => 70, 'width_cm' => 53, 'notes' => '', 'sort_order' => 2],
-                    ['label' => 'L', 'length_cm' => 72, 'width_cm' => 56, 'notes' => '', 'sort_order' => 3],
-                    ['label' => 'XL', 'length_cm' => 74, 'width_cm' => 59, 'notes' => '', 'sort_order' => 4],
-                ],
-                'variants' => [],
-                'motifs' => [
-                    ['name' => 'Motif Arsitektur', 'stock' => 18],
-                    ['name' => 'Motif Garuda', 'stock' => 18],
-                ],
-            ],
-            [
-                'category_slug' => 'kaos',
-                'name' => 'Kaos MBA',
-                'slug' => 'identity-heavy-tee',
-                'description' => 'Kaos heavyweight dengan siluet relaxed dan grafis MBAUNIFORM.',
-                'material' => 'Cotton combed 24s',
-                'price' => 185000,
-                'stock' => 70,
-                'is_featured' => true,
-                'images' => [
-                    ['url' => 'https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=1000&q=85', 'alt' => 'Identity tee', 'sort' => 1],
-                ],
-                'charts' => [
-                    ['label' => 'S', 'length_cm' => 67, 'width_cm' => 50, 'notes' => 'Relaxed fit', 'sort_order' => 1],
-                    ['label' => 'M', 'length_cm' => 70, 'width_cm' => 53, 'notes' => 'Relaxed fit', 'sort_order' => 2],
-                    ['label' => 'L', 'length_cm' => 73, 'width_cm' => 56, 'notes' => 'Relaxed fit', 'sort_order' => 3],
-                    ['label' => 'XL', 'length_cm' => 76, 'width_cm' => 59, 'notes' => 'Relaxed fit', 'sort_order' => 4],
-                ],
-                'variants' => [
-                    ['variant_type' => 'color', 'variant_name' => 'Navy', 'stock' => 35],
-                    ['variant_type' => 'color', 'variant_name' => 'White', 'stock' => 35],
-                ],
-                'motifs' => [],
-            ],
-            [
-                'category_slug' => 'jaket',
-                'name' => 'Work Jacket Arunika',
-                'slug' => 'work-jacket-arunika',
-                'description' => 'Outerwear kerja yang clean, kuat, dan siap menemani aktivitas kampus.',
-                'material' => 'Canvas cotton',
-                'price' => 425000,
-                'stock' => 21,
-                'is_featured' => false,
-                'images' => [
-                    ['url' => 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=1000&q=85', 'alt' => 'Work jacket', 'sort' => 1],
-                ],
-                'charts' => [
-                    ['label' => 'M', 'length_cm' => 69, 'width_cm' => 58, 'notes' => 'Boxy fit', 'sort_order' => 1],
-                    ['label' => 'L', 'length_cm' => 71, 'width_cm' => 61, 'notes' => 'Boxy fit', 'sort_order' => 2],
-                ],
-                'variants' => [],
-                'motifs' => [],
-            ],
-        ];
-
-        foreach ($productsData as $pData) {
+        foreach (ProductCatalogData::products() as $pData) {
             $product = Product::updateOrCreate(
                 ['slug' => $pData['slug']],
                 [
@@ -191,30 +89,29 @@ class TriwearSeeder extends Seeder
                 }
             }
 
-            if ($product->sizes()->count() === 0) {
-                $syncData = [];
-                foreach ($sizes as $sz) {
-                    $syncData[$sz->id] = ['stock' => 10];
-                }
-                $product->sizes()->sync($syncData);
+            $syncData = [];
+            foreach ($sizes as $sz) {
+                $syncData[$sz->id] = ['stock' => 10];
+            }
+            $product->sizes()->sync($syncData);
+
+            $product->sizeCharts()->delete();
+            foreach ($pData['charts'] as $chart) {
+                ProductSizeChart::create([
+                    'product_id' => $product->id,
+                    ...$chart,
+                ]);
             }
 
-            if ($product->sizeCharts()->count() === 0) {
-                foreach ($pData['charts'] as $chart) {
-                    ProductSizeChart::create([
+            foreach ($pData['variants'] as $variant) {
+                ProductVariant::updateOrCreate(
+                    [
                         'product_id' => $product->id,
-                        ...$chart,
-                    ]);
-                }
-            }
-
-            if ($product->variants()->count() === 0) {
-                foreach ($pData['variants'] as $variant) {
-                    ProductVariant::create([
-                        'product_id' => $product->id,
-                        ...$variant,
-                    ]);
-                }
+                        'variant_type' => $variant['variant_type'],
+                        'variant_name' => $variant['variant_name'],
+                    ],
+                    ['stock' => $variant['stock']]
+                );
             }
 
             if ($product->motifs()->count() === 0) {
