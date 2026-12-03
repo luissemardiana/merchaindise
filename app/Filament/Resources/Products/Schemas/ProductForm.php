@@ -37,6 +37,7 @@ class ProductForm
                             ->maxLength(190),
                         TextInput::make('material')
                             ->label('Bahan')
+                            ->placeholder('Contoh: Cotton Combed 20s Heavyweight (225 gsm)')
                             ->maxLength(160),
                         TextInput::make('price')
                             ->label('Harga (Rp)')
@@ -131,8 +132,12 @@ class ProductForm
                         Repeater::make('sizeCharts')
                             ->relationship()
                             ->label('Tabel Ukuran (cm)')
-                            ->columns(5)
+                            ->columns(4)
                             ->schema([
+                                TextInput::make('cutting')
+                                    ->label('Cutting / Fit')
+                                    ->placeholder('Regular Fit / Boxy Fit')
+                                    ->maxLength(60),
                                 TextInput::make('label')
                                     ->label('Ukuran')
                                     ->required()
@@ -141,10 +146,17 @@ class ProductForm
                                     ->label('Panjang (cm)')
                                     ->numeric(),
                                 TextInput::make('width_cm')
-                                    ->label('Lebar (cm)')
+                                    ->label('Lebar Dada (cm)')
+                                    ->numeric(),
+                                TextInput::make('shoulder_cm')
+                                    ->label('Lebar Bahu (cm)')
+                                    ->numeric(),
+                                TextInput::make('sleeve_cm')
+                                    ->label('Panjang Lengan (cm)')
                                     ->numeric(),
                                 TextInput::make('notes')
-                                    ->label('Catatan')
+                                    ->label('Rekomendasi / Catatan')
+                                    ->placeholder('TB 165-173 cm · BB 58-68 kg')
                                     ->maxLength(180),
                                 TextInput::make('sort_order')
                                     ->label('Urutan')

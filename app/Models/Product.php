@@ -46,6 +46,7 @@ class Product extends Model
     public function sizes(): BelongsToMany
     {
         return $this->belongsToMany(Size::class, 'product_sizes')
+            ->whereNotIn('sizes.code', ['P_LENGTH', 'L_WIDTH'])
             ->withPivot('stock')
             ->orderBy('sort_order');
     }
