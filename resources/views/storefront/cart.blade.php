@@ -89,7 +89,7 @@
         @endphp
         <section class="tw-cart-card" style="margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;" aria-label="Pesanan Terakhir">
             <div>
-                <p style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--tw-muted);margin:0 0 4px;">
+                <p class="tw-eyebrow-label">
                     Pesanan Terakhir
                 </p>
                 <p style="font-size:1rem;font-weight:700;color:var(--tw-ink);margin:0 0 2px;">
