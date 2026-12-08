@@ -166,7 +166,7 @@
                         </div>
                         <div class="adm-field">
                             <label class="adm-label">Harga Satuan (Rp)</label>
-                            <input type="number" name="items[{{ $idx }}][unit_price]" value="{{ $itemRow['unit_price'] ?? 0 }}" min="0" step="1000" required class="adm-input" data-item-price>
+                            <input type="number" name="items[{{ $idx }}][unit_price]" value="{{ $itemRow['unit_price'] ?? 0 }}" min="0" step="1" required class="adm-input" data-item-price>
                         </div>
                     </div>
                 </div>
@@ -182,12 +182,12 @@
         <div class="adm-form-grid adm-form-grid--2">
             <div class="adm-field">
                 <label for="shipping_cost" class="adm-label">Ongkos Kirim (Rp)</label>
-                <input id="shipping_cost" type="number" name="shipping_cost" value="{{ old('shipping_cost', 0) }}" min="0" step="1000" class="adm-input">
+                <input id="shipping_cost" type="number" name="shipping_cost" value="{{ old('shipping_cost', 0) }}" min="0" step="1" class="adm-input">
             </div>
 
             <div class="adm-field">
                 <label for="admin_fee" class="adm-label">Biaya Admin (Rp)</label>
-                <input id="admin_fee" type="number" name="admin_fee" value="{{ old('admin_fee', 0) }}" min="0" step="500" class="adm-input">
+                <input id="admin_fee" type="number" name="admin_fee" value="{{ old('admin_fee', 0) }}" min="0" step="1" class="adm-input">
             </div>
 
             <div class="adm-field">
@@ -301,7 +301,7 @@
             </div>
             <div class="adm-field">
                 <label class="adm-label">Harga Satuan (Rp)</label>
-                <input type="number" name="items[__IDX__][unit_price]" value="{{ $defaultProduct ? (int) $defaultProduct->price : 0 }}" min="0" step="1000" required class="adm-input" data-item-price>
+                <input type="number" name="items[__IDX__][unit_price]" value="{{ $defaultProduct ? (int) $defaultProduct->price : 0 }}" min="0" step="1" required class="adm-input" data-item-price>
             </div>
         </div>
     </div>
