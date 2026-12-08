@@ -150,46 +150,61 @@
             </section>
 
             @if($product->material || !empty($descBlocks))
-                <section class="tw-product-info-card" aria-labelledby="spec-card-title">
-                    <h2 id="spec-card-title" class="tw-info-card-title">Deskripsi &amp; Spesifikasi</h2>
+                <section class="tw-product-info-card tw-mobile-accordion" data-mobile-accordion aria-labelledby="spec-card-title">
+                    <h2 id="spec-card-title" class="tw-accordion-heading">
+                        <button
+                            type="button"
+                            class="tw-accordion-trigger"
+                            aria-expanded="false"
+                            aria-controls="spec-card-body"
+                            data-accordion-trigger
+                        >
+                            <span>Deskripsi &amp; Spesifikasi</span>
+                            <svg class="tw-accordion-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </button>
+                    </h2>
 
-                    @if($product->material)
-                        <div class="tw-product-material">
-                            <span class="tw-material-label">Bahan Utama</span>
-                            <strong>{{ $product->material }}</strong>
-                        </div>
-                    @endif
+                    <div id="spec-card-body" class="tw-accordion-body" data-accordion-body>
+                        @if($product->material)
+                            <div class="tw-product-material">
+                                <span class="tw-material-label">Bahan Utama</span>
+                                <strong>{{ $product->material }}</strong>
+                            </div>
+                        @endif
 
-                    @if(!empty($descBlocks))
-                        <div class="tw-product-desc-rich">
-                            @foreach($descBlocks as $block)
-                                @php
-                                    $lines = array_values(array_filter(array_map('trim', preg_split("/\r?\n/", $block) ?: [])));
-                                    $bulletLines = array_values(array_filter($lines, fn ($l) => str_starts_with($l, '- ')));
-                                    $textLines = array_values(array_filter($lines, fn ($l) => ! str_starts_with($l, '- ')));
-                                @endphp
-                                @if(!empty($textLines))
+                        @if(!empty($descBlocks))
+                            <div class="tw-product-desc-rich">
+                                @foreach($descBlocks as $block)
                                     @php
-                                        $joined = implode(' ', $textLines);
+                                        $lines = array_values(array_filter(array_map('trim', preg_split("/\r?\n/", $block) ?: [])));
+                                        $bulletLines = array_values(array_filter($lines, fn ($l) => str_starts_with($l, '- ')));
+                                        $textLines = array_values(array_filter($lines, fn ($l) => ! str_starts_with($l, '- ')));
                                     @endphp
-                                    @if(!empty($bulletLines))
-                                        <p class="tw-product-spec-heading">{{ $joined }}</p>
-                                    @elseif(str_starts_with($joined, 'Perawatan:'))
-                                        <p class="tw-product-care"><strong>Perawatan:</strong> {{ trim(substr($joined, strlen('Perawatan:'))) }}</p>
-                                    @else
-                                        <p>{{ $joined }}</p>
+                                    @if(!empty($textLines))
+                                        @php
+                                            $joined = implode(' ', $textLines);
+                                        @endphp
+                                        @if(!empty($bulletLines))
+                                            <p class="tw-product-spec-heading">{{ $joined }}</p>
+                                        @elseif(str_starts_with($joined, 'Perawatan:'))
+                                            <p class="tw-product-care"><strong>Perawatan:</strong> {{ trim(substr($joined, strlen('Perawatan:'))) }}</p>
+                                        @else
+                                            <p>{{ $joined }}</p>
+                                        @endif
                                     @endif
-                                @endif
-                                @if(!empty($bulletLines))
-                                    <ul class="tw-product-spec-list">
-                                        @foreach($bulletLines as $bullet)
-                                            <li>{{ ltrim(substr($bullet, 2)) }}</li>
-                                        @endforeach
-                                    </ul>
-                                @endif
-                            @endforeach
-                        </div>
-                    @endif
+                                    @if(!empty($bulletLines))
+                                        <ul class="tw-product-spec-list">
+                                            @foreach($bulletLines as $bullet)
+                                                <li>{{ ltrim(substr($bullet, 2)) }}</li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
                 </section>
             @endif
 
@@ -208,81 +223,97 @@
                         ? '-'
                         : rtrim(rtrim(number_format((float) $val, 1, '.', ''), '0'), '.');
                 @endphp
-                <section class="tw-product-info-card" aria-labelledby="size-chart-title">
-                    <div class="tw-size-chart-head">
-                        <div>
-                            <h2 id="size-chart-title" class="tw-info-card-title" style="margin-bottom:0;">Panduan Ukuran (cm)</h2>
-                            @if($cuttings->count() === 1)
-                                <p class="tw-size-cutting-sub">Cutting: <strong>{{ $cuttings->first() }}</strong></p>
-                            @endif
-                        </div>
+                <section class="tw-product-info-card tw-mobile-accordion" data-mobile-accordion aria-labelledby="size-chart-title">
+                    <h2 id="size-chart-title" class="tw-accordion-heading">
+                        <button
+                            type="button"
+                            class="tw-accordion-trigger"
+                            aria-expanded="false"
+                            aria-controls="size-chart-body"
+                            data-accordion-trigger
+                        >
+                            <span>Panduan Ukuran (cm)</span>
+                            <svg class="tw-accordion-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </button>
+                    </h2>
 
-                        @if($hasMultipleCuttings)
-                            <div class="tw-size-tabs" role="tablist" aria-label="Pilih cutting panduan ukuran">
-                                @foreach($cuttings as $cutIdx => $cutName)
-                                    <button
-                                        type="button"
-                                        role="tab"
-                                        class="tw-size-tab-btn {{ $cutIdx === 0 ? 'is-active' : '' }}"
-                                        aria-selected="{{ $cutIdx === 0 ? 'true' : 'false' }}"
-                                        data-cutting-tab="{{ $cutName }}"
-                                    >
-                                        {{ $cutName }}
-                                    </button>
-                                @endforeach
+                    <div id="size-chart-body" class="tw-accordion-body" data-accordion-body>
+                        @if($cuttings->count() === 1 || $hasMultipleCuttings)
+                            <div class="tw-size-chart-controls">
+                                @if($cuttings->count() === 1)
+                                    <p class="tw-size-cutting-sub" style="margin:0;">Cutting: <strong>{{ $cuttings->first() }}</strong></p>
+                                @endif
+
+                                @if($hasMultipleCuttings)
+                                    <div class="tw-size-tabs" role="tablist" aria-label="Pilih cutting panduan ukuran">
+                                        @foreach($cuttings as $cutIdx => $cutName)
+                                            <button
+                                                type="button"
+                                                role="tab"
+                                                class="tw-size-tab-btn {{ $cutIdx === 0 ? 'is-active' : '' }}"
+                                                aria-selected="{{ $cutIdx === 0 ? 'true' : 'false' }}"
+                                                data-cutting-tab="{{ $cutName }}"
+                                            >
+                                                {{ $cutName }}
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                @endif
                             </div>
                         @endif
-                    </div>
 
-                    <div class="tw-size-table-scroll">
-                        <table class="tw-size-table">
-                            <thead>
-                                <tr>
-                                    <th>Ukuran</th>
-                                    <th>Panjang</th>
-                                    <th>Lebar Dada</th>
-                                    @if($hasShoulder)
-                                        <th>Bahu</th>
-                                    @endif
-                                    @if($hasSleeve)
-                                        <th>Lengan</th>
-                                    @endif
-                                    <th class="tw-size-col-note">Rekomendasi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($product->sizeCharts as $row)
-                                    @php
-                                        $hiddenRow = $hasMultipleCuttings && $row->cutting !== $activeCutting;
-                                    @endphp
-                                    <tr
-                                        @if($row->cutting) data-cutting-row="{{ $row->cutting }}" @endif
-                                        @if($hiddenRow) hidden @endif
-                                    >
-                                        <td>
-                                            <strong>{{ $row->label }}</strong>
-                                            @if($row->notes)
-                                                <span class="tw-size-mobile-note">{{ $row->notes }}</span>
-                                            @endif
-                                        </td>
-                                        <td>{{ $fmtCm($row->length_cm) }}</td>
-                                        <td>{{ $fmtCm($row->width_cm) }}</td>
+                        <div class="tw-size-table-scroll">
+                            <table class="tw-size-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ukuran</th>
+                                        <th>Panjang</th>
+                                        <th>Lebar Dada</th>
                                         @if($hasShoulder)
-                                            <td>{{ $fmtCm($row->shoulder_cm) }}</td>
+                                            <th>Bahu</th>
                                         @endif
                                         @if($hasSleeve)
-                                            <td>{{ $fmtCm($row->sleeve_cm) }}</td>
+                                            <th>Lengan</th>
                                         @endif
-                                        <td class="tw-size-row-note tw-size-col-note">{{ $row->notes ?: '-' }}</td>
+                                        <th class="tw-size-col-note">Rekomendasi</th>
                                     </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody>
+                                    @foreach($product->sizeCharts as $row)
+                                        @php
+                                            $hiddenRow = $hasMultipleCuttings && $row->cutting !== $activeCutting;
+                                        @endphp
+                                        <tr
+                                            @if($row->cutting) data-cutting-row="{{ $row->cutting }}" @endif
+                                            @if($hiddenRow) hidden @endif
+                                        >
+                                            <td>
+                                                <strong>{{ $row->label }}</strong>
+                                                @if($row->notes)
+                                                    <span class="tw-size-mobile-note">{{ $row->notes }}</span>
+                                                @endif
+                                            </td>
+                                            <td>{{ $fmtCm($row->length_cm) }}</td>
+                                            <td>{{ $fmtCm($row->width_cm) }}</td>
+                                            @if($hasShoulder)
+                                                <td>{{ $fmtCm($row->shoulder_cm) }}</td>
+                                            @endif
+                                            @if($hasSleeve)
+                                                <td>{{ $fmtCm($row->sleeve_cm) }}</td>
+                                            @endif
+                                            <td class="tw-size-row-note tw-size-col-note">{{ $row->notes ?: '-' }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
 
-                    <p class="tw-size-note">
-                        Pengukuran dilakukan datar (<em>flat lay</em>, dalam cm). Lingkar dada = 2 &times; Lebar Dada. Toleransi jahit produksi &plusmn;1&ndash;2 cm.
-                    </p>
+                        <p class="tw-size-note">
+                            Pengukuran dilakukan datar (<em>flat lay</em>, dalam cm). Lingkar dada = 2 &times; Lebar Dada. Toleransi jahit produksi &plusmn;1&ndash;2 cm.
+                        </p>
+                    </div>
                 </section>
             @endif
         </div>
@@ -556,6 +587,34 @@
                 }
             });
         }
+
+        const accordions = Array.from(document.querySelectorAll('[data-mobile-accordion]'));
+        function syncAccordionsForViewport() {
+            const isMobile = mobileMediaQuery.matches;
+            accordions.forEach(function (card) {
+                const trigger = card.querySelector('[data-accordion-trigger]');
+                if (!trigger) return;
+                if (!isMobile) {
+                    trigger.setAttribute('aria-expanded', 'true');
+                } else {
+                    trigger.setAttribute('aria-expanded', card.classList.contains('is-open') ? 'true' : 'false');
+                }
+            });
+        }
+
+        accordions.forEach(function (card) {
+            const trigger = card.querySelector('[data-accordion-trigger]');
+            if (!trigger) return;
+            trigger.addEventListener('click', function () {
+                if (!mobileMediaQuery.matches) return;
+                const nextOpen = !card.classList.contains('is-open');
+                card.classList.toggle('is-open', nextOpen);
+                trigger.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+            });
+        });
+
+        mobileMediaQuery.addEventListener('change', syncAccordionsForViewport);
+        syncAccordionsForViewport();
     })();
 </script>
 @endpush
