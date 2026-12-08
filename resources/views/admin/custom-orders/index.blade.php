@@ -13,13 +13,26 @@
 <div class="adm-page-head">
     <div>
         <h2>Permintaan Custom Order</h2>
-        <p>Catat dan pantau konsultasi pesanan custom organisasi, himpunan, dan angkatan.</p>
+        <p>
+            Catat dan pantau proyek custom organisasi, himpunan, dan angkatan.
+            <strong>{{ $counts['active'] }}</strong> aktif &middot;
+            <strong>{{ $counts['confirmed'] }}</strong> dikonfirmasi &middot;
+            <strong>{{ $counts['completed'] }}</strong> selesai.
+        </p>
     </div>
 </div>
 
 <div class="adm-split adm-split--stretch">
     <section class="adm-card">
-        <form method="GET" action="{{ route('admin.custom-orders.index') }}" class="adm-filter-bar adm-filter-bar--compact">
+        <form method="GET" action="{{ route('admin.custom-orders.index') }}" class="adm-filter-bar">
+            <input
+                type="search"
+                name="q"
+                value="{{ $search }}"
+                placeholder="Cari pemesan, WhatsApp, atau detail..."
+                class="adm-input"
+                aria-label="Cari custom order"
+            >
             <select name="status" class="adm-select" aria-label="Filter status custom order">
                 <option value="">Semua Status</option>
                 <option value="consultation" @selected($status === 'consultation')>Konsultasi</option>
@@ -32,7 +45,7 @@
                     <x-admin-icon name="filter" />
                     <span>Filter</span>
                 </button>
-                @if($status !== '')
+                @if($search !== '' || $status !== '')
                     <a href="{{ route('admin.custom-orders.index') }}" class="adm-btn adm-btn--outline">
                         <x-admin-icon name="rotate" />
                         <span>Reset</span>
@@ -75,12 +88,30 @@
                                         <div class="adm-muted">{{ \Illuminate\Support\Str::limit($co->details, 70) }}</div>
                                     @endif
                                 </td>
-                                <td><span class="adm-badge">{{ ucfirst($co->category_key) }}</span></td>
+                                <td>
+                                    <span class="adm-badge">
+                                        {{ match ($co->category_key) { 'korsa' => 'Baju Korsa', default => ucfirst($co->category_key) } }}
+                                    </span>
+                                </td>
                                 <td class="adm-num">{{ $co->quantity ?? '-' }}</td>
                                 <td><span class="adm-badge {{ $statusMeta[1] }}">{{ $statusMeta[0] }}</span></td>
                                 <td>
                                     <div class="adm-btn-group">
-                                        <a href="{{ route('admin.custom-orders.index', array_filter(['status' => $status ?: null, 'edit' => $co->id])) }}#custom-order-form-card" class="adm-btn adm-btn--outline adm-btn--sm">
+                                        @if($co->whatsapp)
+                                            @php
+                                                $coDigits = preg_replace('/[^0-9]/', '', (string) $co->whatsapp);
+                                                if (str_starts_with($coDigits, '0')) {
+                                                    $coDigits = '62' . substr($coDigits, 1);
+                                                }
+                                                $catLabel = match ($co->category_key) { 'korsa' => 'Baju Korsa', default => ucfirst($co->category_key) };
+                                                $followMsg = 'Halo ' . ($co->customer_name ?: 'Kak') . ", terkait konsultasi Custom {$catLabel} di MBAUNIFORM, apakah ada update lebih lanjut?";
+                                            @endphp
+                                            <a href="https://wa.me/{{ $coDigits }}?text={{ rawurlencode($followMsg) }}" target="_blank" rel="noopener" class="adm-btn adm-btn--outline adm-btn--sm">
+                                                <x-admin-icon name="chat" />
+                                                <span>WA</span>
+                                            </a>
+                                        @endif
+                                        <a href="{{ route('admin.custom-orders.index', array_filter(['q' => $search ?: null, 'status' => $status ?: null, 'edit' => $co->id])) }}#custom-order-form-card" class="adm-btn adm-btn--outline adm-btn--sm">
                                             <x-admin-icon name="edit" />
                                             <span>Edit</span>
                                         </a>
@@ -127,6 +158,7 @@
                         <option value="jaket" @selected($selectedCat === 'jaket')>Jaket</option>
                         <option value="batik" @selected($selectedCat === 'batik')>Batik</option>
                         <option value="kaos" @selected($selectedCat === 'kaos')>Kaos</option>
+                        <option value="korsa" @selected($selectedCat === 'korsa')>Baju Korsa</option>
                         <option value="custom" @selected($selectedCat === 'custom')>Custom Lainnya</option>
                     </select>
                 </div>

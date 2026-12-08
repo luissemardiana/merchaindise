@@ -13,7 +13,7 @@
 <div class="adm-page-head">
     <div>
         <h2>Rekening Bank Tujuan</h2>
-        <p>Rekening yang berstatus aktif akan tampil di halaman pembayaran pembeli.</p>
+        <p>Rekening yang berstatus aktif disertakan saat mengirim tagihan WhatsApp dan menjadi pilihan saat upload bukti bayar.</p>
     </div>
 </div>
 
@@ -113,7 +113,7 @@
                     <span class="adm-label">Status Tampilan</span>
                     <label class="adm-checkbox adm-checkbox--box">
                         <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $editingBank ? $editingBank->is_active : true))>
-                        <span>Aktif ditampilkan ke pembeli</span>
+                        <span>Aktif digunakan untuk transaksi</span>
                     </label>
                 </div>
             </div>

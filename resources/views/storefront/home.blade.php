@@ -33,7 +33,7 @@
     @php
         $marqueeItems = [
             'Pre-order Jaket MBA dibuka 1-5 November 2026',
-            'Koleksi MBAUNIFORM: Jaket MBA, Batik Angkatan & Kaos MBA',
+            'Koleksi MBAUNIFORM: Jaket MBA, Batik Angkatan, Kaos MBA & Baju Korsa',
             'Melayani Custom Apparel untuk Himpunan, Organisasi & Angkatan',
             'Tersedia Pilihan Cutting, Motif & Panduan Size Chart Lengkap',
         ];
@@ -56,16 +56,19 @@
     {{-- Section 2: Interactive Tabbed Showcase (adapted from video 00:04-00:08) --}}
     @php
         $tabItems = [];
-        foreach ($featured->take(3) as $p) {
+        foreach ($featured->take(4) as $p) {
             $img = $p->images->first()?->resolved_url ?? match ($p->slug) {
                 'varsity-triwear-26' => asset('assets/images/hmp-ugm-work-jacket.png'),
                 'batik-akademia' => asset('assets/images/batik-couple.png'),
+                'identity-heavy-tee' => asset('assets/images/kaos-mba-studio.jpg'),
+                'baju-korsa' => asset('assets/images/baju-korsa-studio.jpg'),
                 default => asset('assets/images/custom-apparel.png'),
             };
             $displayTitle = match ($p->slug) {
                 'varsity-triwear-26' => 'Jaket MBA',
                 'batik-akademia' => 'Batik Angkatan',
                 'identity-heavy-tee' => 'Kaos MBA',
+                'baju-korsa' => 'Baju Korsa',
                 default => $p->name,
             };
             $summaryDesc = $p->description
@@ -84,18 +87,6 @@
                 'image' => $img,
             ];
         }
-        $tabItems[] = [
-            'id' => 'tab-custom',
-            'label' => 'Custom',
-            'sub' => 'Organisasi & Angkatan',
-            'title' => 'Custom Apparel',
-            'desc' => 'Buat jaket himpunan, batik angkatan, atau kaos kepanitiaan dengan desain dan pilihan bahan sesuai kebutuhan organisasimu.',
-            'meta' => 'Konsultasi desain, bahan, dan estimasi produksi',
-            'price' => 'Sesuai Kebutuhan',
-            'cta' => 'Mulai Custom Order',
-            'href' => route('custom.order'),
-            'image' => asset('assets/images/custom-apparel.png'),
-        ];
     @endphp
 
     <section id="showcase" class="tw-split-section tw-snap-section" aria-labelledby="showcase-banner-title">

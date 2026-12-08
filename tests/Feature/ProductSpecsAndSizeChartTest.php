@@ -18,12 +18,21 @@ class ProductSpecsAndSizeChartTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Superdenim Cotton Twill 12 oz')
             ->assertSee('100% Katun Primisima 40s')
-            ->assertSee('100% Cotton Combed 20s Heavyweight');
+            ->assertSee('100% Cotton Combed 20s Heavyweight')
+            ->assertSee('Baju Korsa')
+            ->assertSee('American Drill Grade A')
+            ->assertSee('id="btn-tab-baju-korsa"', false)
+            ->assertDontSee('id="btn-tab-custom"', false);
 
         $this->get('/shop')
             ->assertStatus(200)
             ->assertSee('Work Jacket Arunika')
-            ->assertSee('100% Cotton Duck Canvas 12 oz');
+            ->assertSee('100% Cotton Duck Canvas 12 oz')
+            ->assertSee('Baju Korsa');
+
+        $this->get('/custom-order')
+            ->assertStatus(200)
+            ->assertSee('Custom Baju Korsa');
 
         $this->get('/product/varsity-triwear-26')
             ->assertStatus(200)
@@ -59,5 +68,12 @@ class ProductSpecsAndSizeChartTest extends TestCase
             ->assertSee('100% Cotton Duck Canvas 12 oz (Olive Khaki')
             ->assertSee('XXXL')
             ->assertSee('Relaxed Work Cut');
+
+        $this->get('/product/baju-korsa')
+            ->assertStatus(200)
+            ->assertSee('Baju Korsa')
+            ->assertSee('American Drill Grade A (Blue Navy)')
+            ->assertSee('Lengan Panjang')
+            ->assertSee('Lengan Pendek');
     }
 }
