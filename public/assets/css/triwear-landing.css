@@ -98,6 +98,7 @@ summary,
 select:not(:disabled),
 label[for] {
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 }
 
 button:disabled {
@@ -105,7 +106,7 @@ button:disabled {
 }
 
 :focus-visible {
-    outline: 3px solid var(--tw-accent-border);
+    outline: 2px solid var(--tw-ink);
     outline-offset: 2px;
 }
 
@@ -987,7 +988,7 @@ button:disabled {
 
 .tw-product-submit-row {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: stretch;
     gap: 8px;
     width: 100%;
@@ -1000,57 +1001,18 @@ button:disabled {
 }
 
 .tw-product-submit-btn {
-    flex: 1 1 0%;
+    flex: 1 1 180px;
     min-width: 0;
     min-height: 46px;
-    padding: 10px 12px;
+    padding: 10px 14px;
     font-size: 0.875rem;
     white-space: nowrap;
     text-align: center;
 }
 
-@media (max-width: 420px) {
-    .tw-product-submit-row {
-        gap: 8px;
-    }
-
-    .tw-product-submit-row .tw-qty-step-btn {
-        width: 36px;
-        font-size: 1rem;
-    }
-
-    .tw-product-submit-row .tw-qty-step-input {
-        width: 34px;
-        font-size: 0.875rem;
-    }
-
-    .tw-product-submit-btn {
-        font-size: 0.825rem;
-        padding: 10px 10px;
-    }
-}
-
-@media (max-width: 355px) {
-    .tw-product-submit-row {
-        gap: 6px;
-    }
-
-    .tw-product-submit-row .tw-qty-step-btn {
-        width: 32px;
-    }
-
-    .tw-product-submit-row .tw-qty-step-input {
-        width: 30px;
-    }
-
-    .tw-product-submit-btn {
-        font-size: 0.78rem;
-        padding: 10px 8px;
-    }
-}
-
 @media (min-width: 480px) {
     .tw-product-submit-row {
+        flex-wrap: nowrap;
         gap: 10px;
     }
 
@@ -1425,6 +1387,26 @@ button:disabled {
     .tw-catalog-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 24px;
+    }
+
+    .tw-catalog-grid--four {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1120px) {
+    .tw-catalog-grid--four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .tw-catalog-grid--four .tw-catalog-foot {
+        gap: 8px;
+    }
+
+    .tw-catalog-grid--four .tw-btn-sm {
+        padding: 8px 12px;
+        font-size: 0.8125rem;
     }
 }
 
@@ -2315,12 +2297,20 @@ select.tw-form-control:hover:not(:disabled) {
     border: none;
     background: transparent;
     color: var(--tw-muted);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
-    min-height: 38px;
-    padding: 6px 12px;
+    min-height: 44px;
+    padding: 8px 12px;
     border-radius: 8px;
     transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+@media (min-width: 768px) {
+    .tw-size-tab-btn {
+        min-height: 38px;
+        padding: 6px 12px;
+        font-size: 0.78rem;
+    }
 }
 
 .tw-size-tab-btn:hover {
@@ -2504,6 +2494,88 @@ select.tw-form-control:hover:not(:disabled) {
     font-size: 1.1rem;
     font-weight: 700;
     color: var(--tw-ink);
+}
+
+.tw-radio-fieldset {
+    border: none;
+    margin: 0 0 16px;
+    padding: 0;
+}
+
+.tw-radio-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+
+.tw-radio-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 14px;
+    min-height: 54px;
+    border: 1px solid #d4d0c7;
+    border-radius: 14px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tw-radio-card:has(input:checked) {
+    border-color: var(--tw-ink);
+    background: #f8f7f3;
+}
+
+.tw-radio-card:has(input:focus-visible) {
+    border-color: var(--tw-ink);
+    box-shadow: 0 0 0 1px var(--tw-ink);
+}
+
+.tw-radio-card input[type="radio"] {
+    margin: 3px 0 0;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--tw-ink);
+    flex-shrink: 0;
+    cursor: pointer;
+    outline: none;
+}
+
+.tw-radio-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.tw-radio-copy strong {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--tw-ink);
+}
+
+.tw-radio-copy span {
+    font-size: 0.82rem;
+    color: var(--tw-muted);
+    line-height: 1.45;
+}
+
+.tw-shipping-note {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--tw-accent-soft);
+    border: 1px solid #ffd5be;
+    color: #8a2e00;
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+.tw-field-hint {
+    margin: 10px 0 0;
+    font-size: 0.82rem;
+    color: var(--tw-muted);
+    line-height: 1.5;
 }
 
 /* Payment Proof Page */
@@ -2713,7 +2785,7 @@ select.tw-form-control:hover:not(:disabled) {
 }
 
 .tw-footer :focus-visible {
-    outline-color: var(--tw-accent-bright);
+    outline-color: #ffffff;
 }
 
 .tw-footer-inner {

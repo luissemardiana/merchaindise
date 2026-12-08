@@ -6,7 +6,13 @@
 <div class="adm-page-head">
     <div>
         <h2>Daftar Pesanan</h2>
-        <p>Kelola status pembayaran, progres produksi, dan detail pengiriman pembeli.</p>
+        <p>Kelola status pembayaran, ongkos kirim, biaya admin, dan pencatatan pesanan manual.</p>
+    </div>
+    <div class="adm-btn-group">
+        <a href="{{ route('admin.orders.create') }}" class="adm-btn">
+            <x-admin-icon name="plus" />
+            <span>Tambah Pesanan Manual</span>
+        </a>
     </div>
 </div>
 
@@ -16,7 +22,7 @@
             type="search"
             name="q"
             value="{{ $search }}"
-            placeholder="Cari no. pesanan, nama, atau WhatsApp..."
+            placeholder="Cari no. pesanan, nama, WA, atau program studi..."
             class="adm-input"
             aria-label="Cari pesanan"
         >
@@ -82,10 +88,16 @@
                         <tr>
                             <td>
                                 <strong>{{ $order->order_number }}</strong>
-                                <div class="adm-muted">{{ ucfirst($order->category_key) }}</div>
+                                <div class="adm-muted">
+                                    {{ ucfirst($order->category_key) }} &middot;
+                                    {{ $order->shipping_option === \App\Models\Order::SHIPPING_DELIVERY ? 'Kirim Alamat' : 'Ambil MM UGM' }}
+                                </div>
                             </td>
                             <td>
                                 {{ $order->customer?->full_name ?? '-' }}
+                                @if($order->customer?->study_program)
+                                    <div class="adm-muted">{{ $order->customer->study_program }}</div>
+                                @endif
                                 @if($order->customer?->whatsapp)
                                     <div class="adm-muted">{{ $order->customer->whatsapp }}</div>
                                 @endif

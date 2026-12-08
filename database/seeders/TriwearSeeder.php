@@ -49,6 +49,12 @@ class TriwearSeeder extends Seeder
                 'description' => 'Kaos heavyweight cotton combed untuk aktivitas harian.',
                 'image_url' => 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85',
             ],
+            [
+                'slug' => 'korsa',
+                'name' => 'Korsa',
+                'description' => 'Baju korsa dan PDH organisasi berbahan American Drill yang rapi dan tahan lama.',
+                'image_url' => 'products/baju-korsa-studio.jpg',
+            ],
         ];
 
         $categoryMap = [];
@@ -124,7 +130,7 @@ class TriwearSeeder extends Seeder
             }
         }
 
-        foreach (['jaket', 'batik', 'kaos', 'custom'] as $key) {
+        foreach (['jaket', 'batik', 'kaos', 'korsa', 'custom'] as $key) {
             DB::table('order_sequences')->updateOrInsert(
                 ['category_key' => $key],
                 ['last_number' => 0]

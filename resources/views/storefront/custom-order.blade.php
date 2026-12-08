@@ -6,7 +6,7 @@
 <main class="tw-page-wrap">
     <section class="tw-page-banner tw-reveal" aria-labelledby="custom-page-title">
         <h1 id="custom-page-title">Custom Apparel Order</h1>
-        <p>Konsultasikan kebutuhan jaket himpunan, batik angkatan, atau kaos acara organisasimu langsung dengan tim kami.</p>
+        <p>Konsultasikan kebutuhan jaket himpunan, batik angkatan, kaos acara, atau baju korsa organisasimu langsung dengan tim kami.</p>
     </section>
 
     @php
@@ -29,10 +29,16 @@
                 'desc' => 'Kaos kepanitiaan atau harian dengan sablon dan pilihan gramasi bahan.',
                 'image' => asset('assets/images/custom-apparel.png'),
             ],
+            [
+                'key' => 'korsa',
+                'label' => 'Custom Baju Korsa',
+                'desc' => 'Kemeja korsa atau PDH organisasi dengan pilihan bahan drill, warna, dan bordir komputer.',
+                'image' => asset('assets/images/baju-korsa-studio.jpg'),
+            ],
         ];
     @endphp
 
-    <div class="tw-catalog-grid">
+    <div class="tw-catalog-grid tw-catalog-grid--four">
         @foreach($customOptions as $idx => $opt)
             @php
                 $msg = "Halo Admin MBAUNIFORM! Saya ingin konsultasi {$opt['label']}.";

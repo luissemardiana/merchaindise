@@ -25,6 +25,8 @@
                         $thumb = $item['image'] ?: match ($item['slug'] ?? '') {
                             'varsity-triwear-26' => asset('assets/images/hmp-ugm-work-jacket.png'),
                             'batik-akademia' => asset('assets/images/batik-couple.png'),
+                            'identity-heavy-tee' => asset('assets/images/kaos-mba-studio.jpg'),
+                            'baju-korsa' => asset('assets/images/baju-korsa-studio.jpg'),
                             default => asset('assets/images/custom-apparel.png'),
                         };
                     @endphp
@@ -99,8 +101,8 @@
                     Status: <strong style="color:var(--tw-ink);">{{ $lastPayLabel }}</strong> &middot; Rp {{ number_format((float) $lastOrder->total, 0, ',', '.') }}
                 </p>
             </div>
-            <a href="{{ route('payment.proof', $lastOrder->order_number) }}" class="tw-btn-outline">
-                Lihat Detail Pesanan
+            <a href="{{ $lastOrder->whatsappUrl($whatsappNumber) }}" target="_blank" rel="noopener" class="tw-btn-outline">
+                Lanjutkan ke WhatsApp
             </a>
         </section>
     @endif

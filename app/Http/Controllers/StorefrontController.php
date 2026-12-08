@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\BankAccount;
 use App\Models\Category;
 use App\Models\CheckoutTransaction;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Payment;
 use App\Models\Product;
 use App\Models\SiteSetting;
 use Illuminate\Http\Request;
@@ -22,7 +20,7 @@ class StorefrontController extends Controller
         $featured = Product::with(['category', 'images'])
             ->where('is_featured', true)
             ->orderBy('id')
-            ->limit(3)
+            ->limit(4)
             ->get();
 
         $whatsappNumber = SiteSetting::getValue('whatsapp_number', '6285600604388');
@@ -59,9 +57,12 @@ class StorefrontController extends Controller
         $cart = session('cart', []);
         $total = collect($cart)->sum(fn ($item) => $item['price'] * $item['quantity']);
         $lastOrderNumber = session('last_order_number') ?: $request->cookie('last_order_number');
-        $lastOrder = $lastOrderNumber ? Order::where('order_number', $lastOrderNumber)->first() : null;
+        $lastOrder = $lastOrderNumber
+            ? Order::with(['customer', 'items'])->where('order_number', $lastOrderNumber)->first()
+            : null;
+        $whatsappNumber = SiteSetting::getValue('whatsapp_number', '6285600604388');
 
-        return view('storefront.cart', compact('cart', 'total', 'lastOrder'));
+        return view('storefront.cart', compact('cart', 'total', 'lastOrder', 'whatsappNumber'));
     }
 
     public function addToCart(Request $request)
@@ -169,17 +170,41 @@ class StorefrontController extends Controller
         $validated = $request->validate([
             'full_name' => 'required|string|max:150',
             'whatsapp' => 'required|string|max:30',
-            'address' => 'required|string',
+            'university' => 'required|string|max:160',
+            'university_other' => 'required_if:university,__other__|nullable|string|max:160',
+            'faculty' => 'required|string|max:160',
+            'faculty_other' => 'required_if:faculty,__other__|nullable|string|max:160',
+            'study_program' => 'required|string|max:120',
+            'shipping_option' => 'required|in:pickup_mm_ugm,delivery',
+            'address' => 'required_if:shipping_option,delivery|nullable|string',
             'customer_note' => 'nullable|string',
+        ], [
+            'university_other.required_if' => 'Nama universitas wajib diisi jika memilih Lainnya.',
+            'faculty_other.required_if' => 'Nama fakultas wajib diisi jika memilih Lainnya.',
+            'address.required_if' => 'Alamat pengiriman wajib diisi jika memilih pengiriman ke rumah / kantor.',
         ]);
+
+        $university = $validated['university'] === '__other__'
+            ? trim((string) ($validated['university_other'] ?? ''))
+            : $validated['university'];
+        $faculty = $validated['faculty'] === '__other__'
+            ? trim((string) ($validated['faculty_other'] ?? ''))
+            : $validated['faculty'];
+        $shippingOption = $validated['shipping_option'];
+        $address = $shippingOption === Order::SHIPPING_DELIVERY
+            ? trim((string) ($validated['address'] ?? ''))
+            : 'Diambil sendiri di MM UGM';
 
         $total = collect($cart)->sum(fn ($item) => $item['price'] * $item['quantity']);
 
-        $order = DB::transaction(function () use ($validated, $cart, $total) {
+        $order = DB::transaction(function () use ($validated, $cart, $total, $university, $faculty, $shippingOption, $address) {
             $customer = Customer::create([
                 'full_name' => $validated['full_name'],
                 'whatsapp' => $validated['whatsapp'],
-                'address' => $validated['address'],
+                'university' => $university,
+                'faculty' => $faculty,
+                'study_program' => trim((string) $validated['study_program']),
+                'address' => $address,
             ]);
 
             $trx = CheckoutTransaction::create([
@@ -195,8 +220,11 @@ class StorefrontController extends Controller
                 'checkout_transaction_id' => $trx->id,
                 'order_number' => 'TW-' . now()->format('ymd') . '-' . strtoupper(Str::random(5)),
                 'category_key' => $categoryKey,
+                'shipping_option' => $shippingOption,
                 'customer_id' => $customer->id,
                 'total' => $total,
+                'shipping_cost' => 0,
+                'admin_fee' => 0,
                 'payment_status' => 'waiting_payment',
                 'production_status' => 'created',
                 'customer_note' => $validated['customer_note'] ?? null,
@@ -221,55 +249,15 @@ class StorefrontController extends Controller
             return $order;
         });
 
+        $order->load(['customer', 'items']);
+
         session()->forget('cart');
         session(['last_order_number' => $order->order_number]);
 
-        return redirect()
-            ->route('payment.proof', ['orderNumber' => $order->order_number])
-            ->withCookie(cookie('last_order_number', $order->order_number, 60 * 24 * 30));
-    }
-
-    public function paymentProof(string $orderNumber)
-    {
-        $order = Order::with(['customer', 'items', 'payments'])
-            ->where('order_number', $orderNumber)
-            ->firstOrFail();
-
-        $banks = BankAccount::where('is_active', true)->get();
         $whatsappNumber = SiteSetting::getValue('whatsapp_number', '6285600604388');
 
-        return view('storefront.payment-proof', compact('order', 'banks', 'whatsappNumber'));
-    }
-
-    public function submitPaymentProof(Request $request, string $orderNumber)
-    {
-        $order = Order::where('order_number', $orderNumber)->firstOrFail();
-
-        $validated = $request->validate([
-            'bank_account_id' => 'nullable|exists:bank_accounts,id',
-            'amount' => 'required|numeric|min:1',
-            'proof' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
-        ]);
-
-        $path = $request->file('proof')->store('payment-proofs', 'public');
-
-        Payment::create([
-            'order_id' => $order->id,
-            'bank_account_id' => $validated['bank_account_id'] ?? null,
-            'amount' => $validated['amount'],
-            'proof_path' => $path,
-            'status' => 'waiting_verification',
-            'submitted_at' => now(),
-        ]);
-
-        $order->update([
-            'payment_status' => 'waiting_verification',
-        ]);
-
-        session(['last_order_number' => $order->order_number]);
-
         return redirect()
-            ->route('payment.proof', ['orderNumber' => $order->order_number])
+            ->away($order->whatsappUrl($whatsappNumber))
             ->withCookie(cookie('last_order_number', $order->order_number, 60 * 24 * 30));
     }
 

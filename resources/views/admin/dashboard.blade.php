@@ -9,13 +9,13 @@
         <p>Pantau verifikasi pembayaran, progres produksi, dan katalog MBAUNIFORM.</p>
     </div>
     <div class="adm-btn-group">
-        <a href="{{ route('admin.products.create') }}" class="adm-btn">
+        <a href="{{ route('admin.orders.create') }}" class="adm-btn">
+            <x-admin-icon name="plus" />
+            <span>Tambah Pesanan</span>
+        </a>
+        <a href="{{ route('admin.products.create') }}" class="adm-btn adm-btn--outline">
             <x-admin-icon name="plus" />
             <span>Tambah Produk</span>
-        </a>
-        <a href="{{ route('admin.payments.index', ['status' => 'waiting_verification']) }}" class="adm-btn adm-btn--outline">
-            <x-admin-icon name="eye" />
-            <span>Cek Bukti Transfer</span>
         </a>
     </div>
 </div>

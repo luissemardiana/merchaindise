@@ -12,19 +12,39 @@ class CustomOrderController extends Controller
 {
     public function index(Request $request): View
     {
+        $search = trim((string) $request->query('q', ''));
         $status = (string) $request->query('status', '');
 
         $customOrders = CustomOrder::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('customer_name', 'like', "%{$search}%")
+                        ->orWhere('whatsapp', 'like', "%{$search}%")
+                        ->orWhere('details', 'like', "%{$search}%");
+                });
+            })
             ->when($status !== '', fn ($q) => $q->where('status', $status))
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
+        $counts = [
+            'active' => CustomOrder::whereIn('status', ['consultation', 'quoted'])->count(),
+            'confirmed' => CustomOrder::where('status', 'confirmed')->count(),
+            'completed' => CustomOrder::where('status', 'completed')->count(),
+        ];
+
         $editingCustomOrder = $request->filled('edit')
             ? CustomOrder::find((int) $request->query('edit'))
             : null;
 
-        return view('admin.custom-orders.index', compact('customOrders', 'status', 'editingCustomOrder'));
+        return view('admin.custom-orders.index', compact(
+            'customOrders',
+            'search',
+            'status',
+            'counts',
+            'editingCustomOrder'
+        ));
     }
 
     public function store(Request $request): RedirectResponse

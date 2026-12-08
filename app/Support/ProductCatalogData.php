@@ -146,6 +146,49 @@ TEXT,
                 'motifs' => [],
             ],
             [
+                'category_slug' => 'korsa',
+                'name' => 'Baju Korsa',
+                'slug' => 'baju-korsa',
+                'material' => 'American Drill Grade A (Blue Navy) · Jahitan Double-Needle',
+                'description' => <<<'TEXT'
+Kemeja korsa (PDH) resmi angkatan dan organisasi dalam warna Blue Navy yang rapi, tegas, dan nyaman dipakai untuk rapat, kegiatan akademik, maupun tugas lapangan. Menggunakan kain American Drill Grade A dengan tenunan rapat yang tidak mudah kusut, tetap sejuk saat dikenakan seharian, serta kuat untuk bordir komputer logo organisasi.
+
+Spesifikasi & Detail Konstruksi:
+- Kerah kemeja tegak (pointed collar) dengan bukaan kancing penuh di bagian depan dan jahitan rantai yang rapi.
+- 2 saku dada bertutup kancing (flap pocket) yang fungsional, dilengkapi slot pena khusus pada saku kiri.
+- Skoder bahu (epaulette) berkancing di kiri dan kanan untuk tampilan PDH kampus yang berstruktur.
+- Tersedia dalam 2 pilihan lengan: Lengan Panjang (dilengkapi manset berkancing dan skoder lipat lengan) serta Lengan Pendek.
+- Konstruksi jahitan double-needle topstitch pada bahu dan sisi badan agar tahan lama untuk pemakaian rutin.
+
+Perawatan: Cuci dengan air suhu normal menggunakan deterjen lembut, hindari pemutih, jemur terbalik di tempat teduh, dan setrika suhu sedang.
+TEXT,
+                'price' => 215000,
+                'stock' => 48,
+                'is_featured' => true,
+                'images' => [
+                    ['url' => 'products/baju-korsa-studio.jpg', 'alt' => 'Baju Korsa PDH warna Blue Navy tampak depan', 'sort' => 1],
+                ],
+                'charts' => [
+                    ['cutting' => 'Lengan Panjang', 'label' => 'S', 'length_cm' => 68.0, 'width_cm' => 50.0, 'shoulder_cm' => 43.0, 'sleeve_cm' => 59.0, 'notes' => 'TB 155–165 cm · BB 48–58 kg', 'sort_order' => 1],
+                    ['cutting' => 'Lengan Panjang', 'label' => 'M', 'length_cm' => 70.0, 'width_cm' => 53.0, 'shoulder_cm' => 45.0, 'sleeve_cm' => 60.5, 'notes' => 'TB 163–172 cm · BB 58–68 kg', 'sort_order' => 2],
+                    ['cutting' => 'Lengan Panjang', 'label' => 'L', 'length_cm' => 72.0, 'width_cm' => 56.0, 'shoulder_cm' => 47.0, 'sleeve_cm' => 62.0, 'notes' => 'TB 170–178 cm · BB 68–78 kg', 'sort_order' => 3],
+                    ['cutting' => 'Lengan Panjang', 'label' => 'XL', 'length_cm' => 74.0, 'width_cm' => 59.0, 'shoulder_cm' => 49.0, 'sleeve_cm' => 63.5, 'notes' => 'TB 175–183 cm · BB 78–88 kg', 'sort_order' => 4],
+                    ['cutting' => 'Lengan Panjang', 'label' => 'XXL', 'length_cm' => 76.0, 'width_cm' => 62.0, 'shoulder_cm' => 51.0, 'sleeve_cm' => 65.0, 'notes' => 'TB 178–186 cm · BB 88–98 kg', 'sort_order' => 5],
+                    ['cutting' => 'Lengan Panjang', 'label' => 'XXXL', 'length_cm' => 78.0, 'width_cm' => 65.0, 'shoulder_cm' => 53.0, 'sleeve_cm' => 66.0, 'notes' => 'TB >180 cm · BB 96–110 kg', 'sort_order' => 6],
+                    ['cutting' => 'Lengan Pendek', 'label' => 'S', 'length_cm' => 68.0, 'width_cm' => 50.0, 'shoulder_cm' => 43.0, 'sleeve_cm' => 23.0, 'notes' => 'TB 155–165 cm · BB 48–58 kg', 'sort_order' => 7],
+                    ['cutting' => 'Lengan Pendek', 'label' => 'M', 'length_cm' => 70.0, 'width_cm' => 53.0, 'shoulder_cm' => 45.0, 'sleeve_cm' => 24.0, 'notes' => 'TB 163–172 cm · BB 58–68 kg', 'sort_order' => 8],
+                    ['cutting' => 'Lengan Pendek', 'label' => 'L', 'length_cm' => 72.0, 'width_cm' => 56.0, 'shoulder_cm' => 47.0, 'sleeve_cm' => 25.5, 'notes' => 'TB 170–178 cm · BB 68–78 kg', 'sort_order' => 9],
+                    ['cutting' => 'Lengan Pendek', 'label' => 'XL', 'length_cm' => 74.0, 'width_cm' => 59.0, 'shoulder_cm' => 49.0, 'sleeve_cm' => 26.5, 'notes' => 'TB 175–183 cm · BB 78–88 kg', 'sort_order' => 10],
+                    ['cutting' => 'Lengan Pendek', 'label' => 'XXL', 'length_cm' => 76.0, 'width_cm' => 62.0, 'shoulder_cm' => 51.0, 'sleeve_cm' => 27.5, 'notes' => 'TB 178–186 cm · BB 88–98 kg', 'sort_order' => 11],
+                    ['cutting' => 'Lengan Pendek', 'label' => 'XXXL', 'length_cm' => 78.0, 'width_cm' => 65.0, 'shoulder_cm' => 53.0, 'sleeve_cm' => 28.5, 'notes' => 'TB >180 cm · BB 96–110 kg', 'sort_order' => 12],
+                ],
+                'variants' => [
+                    ['variant_type' => 'sleeve', 'variant_name' => 'Lengan Panjang', 'stock' => 28],
+                    ['variant_type' => 'sleeve', 'variant_name' => 'Lengan Pendek', 'stock' => 20],
+                ],
+                'motifs' => [],
+            ],
+            [
                 'category_slug' => 'jaket',
                 'name' => 'Work Jacket Arunika',
                 'slug' => 'work-jacket-arunika',

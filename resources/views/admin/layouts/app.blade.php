@@ -60,7 +60,7 @@
                         <rect x="2" y="5" width="20" height="14" rx="2"/>
                         <line x1="2" y1="10" x2="22" y2="10"/>
                     </svg>
-                    <span>Pembayaran</span>
+                    <span>Riwayat Pembayaran</span>
                 </span>
                 @if(($pendingPaymentsCount ?? 0) > 0)
                     <span class="adm-nav-count">{{ $pendingPaymentsCount }}</span>
@@ -144,9 +144,9 @@
                 <h1 class="adm-topbar-title">@yield('title', 'Dashboard')</h1>
             </div>
             <div class="adm-topbar-actions">
-                <a href="{{ route('home') }}" target="_blank" rel="noopener" class="adm-btn adm-btn--outline adm-btn--sm">
+                <a href="{{ route('home') }}" target="_blank" rel="noopener" class="adm-btn adm-btn--outline adm-btn--sm" aria-label="Lihat Toko">
                     <x-admin-icon name="external" />
-                    <span>Lihat Toko</span>
+                    <span><span class="adm-hide-xs">Lihat </span>Toko</span>
                 </a>
             </div>
         </header>

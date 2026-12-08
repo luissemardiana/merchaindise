@@ -6,7 +6,7 @@
 <main class="tw-page-wrap">
     <section class="tw-page-banner tw-reveal" aria-labelledby="shop-title">
         <h1 id="shop-title">Koleksi MBAUNIFORM</h1>
-        <p>Pilih jaket, batik angkatan, atau kaos harian dengan panduan ukuran yang jelas.</p>
+        <p>Pilih jaket, batik angkatan, kaos harian, atau baju korsa dengan panduan ukuran yang jelas.</p>
 
         <div class="tw-filter-row" role="navigation" aria-label="Filter kategori">
             <a href="{{ route('shop') }}" class="tw-filter-pill {{ !$activeCategory ? 'is-active' : '' }}">Semua</a>
@@ -30,12 +30,15 @@
                     $img = $p->images->first()?->resolved_url ?? match ($p->slug) {
                         'varsity-triwear-26' => asset('assets/images/hmp-ugm-work-jacket.png'),
                         'batik-akademia' => asset('assets/images/batik-couple.png'),
+                        'identity-heavy-tee' => asset('assets/images/kaos-mba-studio.jpg'),
+                        'baju-korsa' => asset('assets/images/baju-korsa-studio.jpg'),
                         default => asset('assets/images/custom-apparel.png'),
                     };
                     $displayName = match ($p->slug) {
                         'varsity-triwear-26' => 'Jaket MBA',
                         'batik-akademia' => 'Batik Angkatan',
                         'identity-heavy-tee' => 'Kaos MBA',
+                        'baju-korsa' => 'Baju Korsa',
                         default => $p->name,
                     };
                 @endphp

@@ -5,11 +5,14 @@
         'varsity-triwear-26' => 'Jaket MBA',
         'batik-akademia' => 'Batik Angkatan',
         'identity-heavy-tee' => 'Kaos MBA',
+        'baju-korsa' => 'Baju Korsa',
         default => $product->name,
     };
     $mainImg = $product->images->first()?->resolved_url ?? match ($product->slug) {
         'varsity-triwear-26' => asset('assets/images/hmp-ugm-work-jacket.png'),
         'batik-akademia' => asset('assets/images/batik-couple.png'),
+        'identity-heavy-tee' => asset('assets/images/kaos-mba-studio.jpg'),
+        'baju-korsa' => asset('assets/images/baju-korsa-studio.jpg'),
         default => asset('assets/images/custom-apparel.png'),
     };
     $galleryImages = $product->images->isNotEmpty()
