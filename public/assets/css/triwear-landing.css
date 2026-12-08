@@ -2081,6 +2081,95 @@ button:disabled {
     border-bottom: 1px solid #efede7;
 }
 
+.tw-accordion-heading {
+    margin: 0;
+}
+
+.tw-accordion-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: var(--tw-ink);
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: left;
+}
+
+.tw-accordion-chevron {
+    flex-shrink: 0;
+    color: var(--tw-muted);
+    transition: transform 0.2s ease, color 0.15s ease;
+}
+
+.tw-size-chart-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+@media (max-width: 919px) {
+    .tw-product-info-card.tw-mobile-accordion {
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .tw-mobile-accordion .tw-accordion-trigger {
+        min-height: 54px;
+        padding: 15px 16px;
+    }
+
+    .tw-mobile-accordion.is-open .tw-accordion-chevron {
+        transform: rotate(180deg);
+        color: var(--tw-ink);
+    }
+
+    .tw-mobile-accordion .tw-accordion-body {
+        display: none;
+        padding: 14px 16px 18px;
+        border-top: 1px solid #efede7;
+    }
+
+    .tw-mobile-accordion.is-open .tw-accordion-body {
+        display: block;
+    }
+
+    @media (min-width: 480px) {
+        .tw-mobile-accordion .tw-accordion-trigger {
+            padding: 16px 20px;
+        }
+
+        .tw-mobile-accordion .tw-accordion-body {
+            padding: 16px 20px 22px;
+        }
+    }
+}
+
+@media (min-width: 920px) {
+    .tw-mobile-accordion .tw-accordion-trigger {
+        pointer-events: none;
+        cursor: default;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #efede7;
+    }
+
+    .tw-mobile-accordion .tw-accordion-chevron {
+        display: none;
+    }
+
+    .tw-mobile-accordion .tw-accordion-body {
+        display: block;
+    }
+}
+
 .tw-product-lead {
     font-size: 0.9rem;
     color: var(--tw-muted);
