@@ -89,7 +89,7 @@
 
             <div class="adm-field">
                 <label for="price" class="adm-label">Harga (Rp)</label>
-                <input id="price" type="number" name="price" value="{{ old('price', $product->price !== null ? (int) $product->price : '') }}" required min="0" step="1000" class="adm-input">
+                <input id="price" type="number" name="price" value="{{ old('price', $product->price !== null ? (int) $product->price : '') }}" required min="0" step="1" class="adm-input">
             </div>
 
             <div class="adm-field">

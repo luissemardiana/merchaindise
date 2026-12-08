@@ -78,7 +78,7 @@
 
                 <div class="adm-field">
                     <label for="upload-amount" class="adm-label">Nominal Transfer (Rp)</label>
-                    <input id="upload-amount" type="number" name="amount" value="{{ old('amount') }}" min="1" step="1000" required placeholder="Otomatis mengikuti total pesanan" class="adm-input">
+                    <input id="upload-amount" type="number" name="amount" value="{{ old('amount') }}" min="1" step="1" required placeholder="Otomatis mengikuti total pesanan" class="adm-input">
                 </div>
 
                 <div class="adm-field">

@@ -227,7 +227,7 @@
 
                     <div class="adm-field">
                         <label for="pay-amount" class="adm-label">Nominal Transfer (Rp)</label>
-                        <input id="pay-amount" type="number" name="amount" value="{{ old('amount', (int) $order->total) }}" min="1" step="1000" required class="adm-input">
+                        <input id="pay-amount" type="number" name="amount" value="{{ old('amount', (int) $order->total) }}" min="1" step="1" required class="adm-input">
                     </div>
 
                     <div class="adm-field">
@@ -352,7 +352,7 @@
                             name="shipping_cost"
                             value="{{ old('shipping_cost', (int) $order->shipping_cost) }}"
                             min="0"
-                            step="1000"
+                            step="1"
                             class="adm-input"
                             data-fee-input
                         >
@@ -366,7 +366,7 @@
                             name="admin_fee"
                             value="{{ old('admin_fee', (int) $order->admin_fee) }}"
                             min="0"
-                            step="500"
+                            step="1"
                             class="adm-input"
                             data-fee-input
                         >
