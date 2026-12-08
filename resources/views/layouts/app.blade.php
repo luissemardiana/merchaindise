@@ -54,9 +54,9 @@
 
         <div class="tw-mobile-drawer" id="mobile-drawer" hidden>
             <nav aria-label="Navigasi mobile">
-                <a href="{{ route('home') }}">Beranda</a>
-                <a href="{{ route('shop') }}">Koleksi</a>
-                <a href="{{ route('custom.order') }}">Custom</a>
+                <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Beranda</a>
+                <a href="{{ route('shop') }}" @if(request()->routeIs('shop', 'product')) aria-current="page" @endif>Koleksi</a>
+                <a href="{{ route('custom.order') }}" @if(request()->routeIs('custom.order')) aria-current="page" @endif>Custom</a>
             </nav>
         </div>
     </header>
