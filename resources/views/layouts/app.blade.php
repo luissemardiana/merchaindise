@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>@yield('title', 'MBAUNIFORM') | MBAUNIFORM</title>
+    <x-brand-favicons />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&display=swap" rel="stylesheet">
@@ -24,10 +25,7 @@
     <header class="tw-header">
         <div class="tw-header-inner">
             <a class="tw-brand" href="{{ route('home') }}">
-                <svg class="tw-brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <rect width="24" height="24" rx="6" fill="#141414"/>
-                    <path d="M6.5 16.5V7.5L12 13L17.5 7.5V16.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+                <x-brand-mark class="tw-brand-mark" size="24" />
                 <span>MBAUNIFORM</span>
             </a>
 
@@ -121,7 +119,10 @@
     <footer class="tw-footer">
         <div class="tw-container tw-footer-inner">
             <div>
-                <div class="tw-footer-brand">MBAUNIFORM</div>
+                <div class="tw-footer-brand">
+                    <x-brand-mark class="tw-footer-brand-mark" variant="dark" size="24" />
+                    <span>MBAUNIFORM</span>
+                </div>
                 <p class="tw-footer-tagline">
                     {{ Route::has('custom.order') ? 'Jaket kampus, batik angkatan, dan custom model semua baju.' : 'Jaket MBA, kemeja korsa, batik angkatan, dan kaos MBA resmi.' }}
                 </p>

@@ -5,7 +5,7 @@
 @section('content')
 <main class="tw-page-wrap">
     <section class="tw-page-banner tw-reveal" aria-labelledby="shop-title">
-        <h1 id="shop-title">Koleksi MBAUNIFORM</h1>
+        <h1 id="shop-title">Koleksi <span class="tw-accent-text">MBAUNIFORM</span></h1>
         <p>Pilih jaket, kemeja korsa, batik angkatan, atau kaos harian dengan panduan ukuran yang jelas.</p>
 
         <div class="tw-filter-row" role="navigation" aria-label="Filter kategori">

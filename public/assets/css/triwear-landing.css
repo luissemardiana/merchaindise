@@ -189,8 +189,8 @@ button:disabled {
 }
 
 .tw-brand-mark {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     display: block;
     flex-shrink: 0;
 }
@@ -952,6 +952,11 @@ button:disabled {
     letter-spacing: -0.025em;
     margin: 0;
     color: var(--tw-ink);
+}
+
+.tw-split-banner h2 .tw-accent-text,
+.tw-page-banner h1 .tw-accent-text {
+    color: var(--tw-accent-hover);
 }
 
 .tw-split-body {
@@ -3329,10 +3334,20 @@ select.tw-form-control:hover:not(:disabled) {
 }
 
 .tw-footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     font-weight: 800;
     letter-spacing: 0.06em;
     font-size: 1rem;
     color: #ffffff;
+}
+
+.tw-footer-brand-mark {
+    width: 24px;
+    height: 24px;
+    display: block;
+    flex-shrink: 0;
 }
 
 .tw-footer-tagline {

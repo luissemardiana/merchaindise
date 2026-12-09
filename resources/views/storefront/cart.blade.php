@@ -7,7 +7,7 @@
     <a href="{{ route('shop') }}" class="tw-back-link">&larr; Lanjut Belanja</a>
 
     <section class="tw-page-banner tw-reveal" aria-labelledby="cart-title">
-        <h1 id="cart-title">Keranjang Belanja</h1>
+        <h1 id="cart-title">Keranjang <span class="tw-accent-text">Belanja</span></h1>
         <p>Periksa kembali ukuran, varian, dan jumlah pesananmu sebelum checkout.</p>
     </section>
 
