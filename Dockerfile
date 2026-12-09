@@ -23,7 +23,7 @@ WORKDIR /var/www/html
 COPY . /var/www/html/
 
 RUN composer install --no-dev --optimize-autoloader --no-interaction \
-    && mkdir -p storage/app/public storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && mkdir -p storage/app/public storage/app/public/qris storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache public/uploads \
     && rm -rf public/storage \
     && php artisan storage:link \
     && chown -R www-data:www-data storage bootstrap/cache public/uploads \
