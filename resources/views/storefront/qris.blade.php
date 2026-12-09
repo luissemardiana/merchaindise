@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>{{ $qris->bank_name }} · {{ $qris->account_name }} | MBAUNIFORM</title>
+    <x-brand-favicons />
     <meta property="og:type" content="website">
     <meta property="og:title" content="{{ $qris->bank_name }} — {{ $qris->account_name }} | MBAUNIFORM">
     <meta property="og:description" content="Scan atau unduh kode QRIS resmi MBAUNIFORM untuk menyelesaikan pembayaran pesanan kamu.">
@@ -167,10 +168,7 @@
 <main class="qris-card">
     <div class="qris-brand">
         <span class="qris-brand-left">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <rect width="24" height="24" rx="6" fill="#141414"/>
-                <path d="M6.5 16.5V7.5L12 13L17.5 7.5V16.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+            <x-brand-mark size="24" style="display:block;flex-shrink:0;" />
             <span>MBAUNIFORM</span>
         </span>
         @if($qris->is_active)

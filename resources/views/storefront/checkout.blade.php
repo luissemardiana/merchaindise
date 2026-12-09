@@ -16,7 +16,7 @@
     <a href="{{ route('cart') }}" class="tw-back-link">&larr; Kembali ke Keranjang</a>
 
     <section class="tw-page-banner tw-reveal" aria-labelledby="checkout-title">
-        <h1 id="checkout-title">Checkout Pesanan</h1>
+        <h1 id="checkout-title">Checkout <span class="tw-accent-text">Pesanan</span></h1>
         <p>Lengkapi data pembeli dan opsi pengiriman. Rincian pesanan akan otomatis tercatat dan diteruskan ke WhatsApp Admin untuk proses pembayaran.</p>
     </section>
 

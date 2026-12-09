@@ -108,8 +108,8 @@
     <section id="showcase" class="tw-split-section tw-snap-section" aria-labelledby="showcase-banner-title">
         <div class="tw-split-banner">
             <h2 id="showcase-banner-title">
-                Pilih potongan yang pas,<br>
-                sesuaikan dengan gayamu
+                Pilih potongan yang <span class="tw-accent-text">pas</span>,<br>
+                sesuaikan dengan <span class="tw-accent-text">gayamu</span>
             </h2>
         </div>
 

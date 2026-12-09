@@ -5,7 +5,7 @@
 @section('content')
 <main class="tw-page-wrap">
     <section class="tw-page-banner tw-reveal" aria-labelledby="custom-page-title">
-        <h1 id="custom-page-title">Custom Apparel Order</h1>
+        <h1 id="custom-page-title">Custom <span class="tw-accent-text">Apparel</span> Order</h1>
         <p>Konsultasikan kebutuhan jaket himpunan, batik angkatan, kaos acara, atau kemeja korsa organisasimu langsung dengan tim kami.</p>
     </section>
 

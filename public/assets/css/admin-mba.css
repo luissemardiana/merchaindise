@@ -219,6 +219,11 @@ img {
     min-height: 40px;
 }
 
+.adm-brand-mark {
+    display: block;
+    flex-shrink: 0;
+}
+
 .adm-brand-sub {
     display: block;
     font-size: 0.68rem;
