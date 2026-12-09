@@ -65,12 +65,12 @@
                 </div>
 
                 <div class="adm-field">
-                    <label for="upload-bank-id" class="adm-label">Rekening Tujuan</label>
+                    <label for="upload-bank-id" class="adm-label">Metode / Rekening Tujuan</label>
                     <select id="upload-bank-id" name="bank_account_id" class="adm-select">
-                        <option value="">-- Pilih Rekening (Opsional) --</option>
+                        <option value="">-- Pilih Metode Pembayaran (Opsional) --</option>
                         @foreach($banks as $bank)
                             <option value="{{ $bank->id }}" @selected((string) old('bank_account_id') === (string) $bank->id)>
-                                {{ $bank->bank_name }} - {{ $bank->account_number }} (a.n. {{ $bank->account_name }})
+                                {{ $bank->displayLabel() }}
                             </option>
                         @endforeach
                     </select>
@@ -78,7 +78,7 @@
 
                 <div class="adm-field">
                     <label for="upload-amount" class="adm-label">Nominal Transfer (Rp)</label>
-                    <input id="upload-amount" type="number" name="amount" value="{{ old('amount') }}" min="1" step="1" required placeholder="Otomatis mengikuti total pesanan" class="adm-input">
+                    <input id="upload-amount" type="number" name="amount" value="{{ old('amount') }}" min="1" step="1" inputmode="numeric" required placeholder="Otomatis mengikuti total pesanan" class="adm-input adm-input--amount">
                 </div>
 
                 <div class="adm-field">
@@ -117,11 +117,11 @@
             class="adm-input"
             aria-label="Cari pembayaran"
         >
-        <select name="bank_account_id" class="adm-select" aria-label="Filter rekening bank">
-            <option value="">Semua Rekening</option>
+        <select name="bank_account_id" class="adm-select" aria-label="Filter metode pembayaran">
+            <option value="">Semua Metode</option>
             @foreach($allBanks as $bank)
                 <option value="{{ $bank->id }}" @selected((string) $bankAccountId === (string) $bank->id)>
-                    {{ $bank->bank_name }} - {{ $bank->account_number }}
+                    {{ $bank->shortLabel() }}
                 </option>
             @endforeach
         </select>
@@ -161,7 +161,7 @@
                     <tr>
                         <th>No. Pesanan</th>
                         <th>Pembeli</th>
-                        <th>Bank Tujuan</th>
+                        <th>Metode / Bank</th>
                         <th>Nominal</th>
                         <th>Status</th>
                         <th>Diunggah</th>

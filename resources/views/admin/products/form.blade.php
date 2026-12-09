@@ -89,7 +89,7 @@
 
             <div class="adm-field">
                 <label for="price" class="adm-label">Harga (Rp)</label>
-                <input id="price" type="number" name="price" value="{{ old('price', $product->price !== null ? (int) $product->price : '') }}" required min="0" step="1" class="adm-input">
+                <input id="price" type="number" name="price" value="{{ old('price', $product->price !== null ? (int) $product->price : '') }}" required min="0" step="1" inputmode="numeric" class="adm-input adm-input--amount">
             </div>
 
             <div class="adm-field">
@@ -97,7 +97,13 @@
                 <input id="stock" type="number" name="stock" value="{{ old('stock', $product->stock ?? 0) }}" required min="0" class="adm-input">
             </div>
 
-            <div class="adm-field adm-col-full">
+            <div class="adm-field">
+                <label for="sort_order" class="adm-label">Urutan Tampil</label>
+                <input id="sort_order" type="number" name="sort_order" value="{{ old('sort_order', $product->sort_order ?? 100) }}" min="1" class="adm-input">
+                <p class="adm-hint">Angka lebih kecil tampil lebih dulu di Beranda &amp; Koleksi.</p>
+            </div>
+
+            <div class="adm-field">
                 <span class="adm-label">Visibilitas Beranda</span>
                 <label class="adm-checkbox adm-checkbox--box">
                     <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured))>
@@ -194,7 +200,7 @@
                     </div>
                     <div class="adm-field">
                         <label class="adm-label">Tambahan (Rp)</label>
-                        <input type="number" name="variants[{{ $vIdx }}][extra_price]" value="{{ $variant['extra_price'] ?? 0 }}" min="0" class="adm-input">
+                        <input type="number" name="variants[{{ $vIdx }}][extra_price]" value="{{ $variant['extra_price'] ?? 0 }}" min="0" step="1" inputmode="numeric" class="adm-input adm-input--amount">
                     </div>
                     <button type="button" class="adm-btn adm-btn--danger adm-repeater-remove" data-remove-row><x-admin-icon name="trash" /><span>Hapus</span></button>
                 </div>
@@ -306,7 +312,7 @@
         <div class="adm-field"><label class="adm-label">Tipe</label><input type="text" name="variants[__IDX__][variant_type]" placeholder="fit / color" class="adm-input"></div>
         <div class="adm-field"><label class="adm-label">Nama Varian</label><input type="text" name="variants[__IDX__][variant_name]" placeholder="Regular Fit / Navy" class="adm-input"></div>
         <div class="adm-field"><label class="adm-label">Stok</label><input type="number" name="variants[__IDX__][stock]" value="10" min="0" class="adm-input"></div>
-        <div class="adm-field"><label class="adm-label">Tambahan (Rp)</label><input type="number" name="variants[__IDX__][extra_price]" value="0" min="0" class="adm-input"></div>
+        <div class="adm-field"><label class="adm-label">Tambahan (Rp)</label><input type="number" name="variants[__IDX__][extra_price]" value="0" min="0" step="1" inputmode="numeric" class="adm-input adm-input--amount"></div>
         <button type="button" class="adm-btn adm-btn--danger adm-repeater-remove" data-remove-row><x-admin-icon name="trash" /><span>Hapus</span></button>
     </div>
 </template>

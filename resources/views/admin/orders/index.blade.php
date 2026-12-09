@@ -102,7 +102,27 @@
                                     <div class="adm-muted">{{ $order->customer->whatsapp }}</div>
                                 @endif
                             </td>
-                            <td class="adm-num">{{ $order->items->sum('quantity') }} pcs</td>
+                            <td>
+                                <div class="adm-order-items-preview">
+                                    <div class="adm-order-thumbs">
+                                        @foreach($order->items->take(3) as $item)
+                                            <img
+                                                src="{{ $item->resolvedThumbnailUrl() }}"
+                                                alt="{{ $item->product_name }}"
+                                                title="{{ $item->product_name }} ({{ $item->selected_size_name }} × {{ $item->quantity }})"
+                                                class="adm-order-item-thumb"
+                                                width="34"
+                                                height="34"
+                                                loading="lazy"
+                                            >
+                                        @endforeach
+                                        @if($order->items->count() > 3)
+                                            <span class="adm-order-thumb-more">+{{ $order->items->count() - 3 }}</span>
+                                        @endif
+                                    </div>
+                                    <span class="adm-num">{{ $order->items->sum('quantity') }} pcs</span>
+                                </div>
+                            </td>
                             <td class="adm-num"><strong>Rp {{ number_format((float) $order->total, 0, ',', '.') }}</strong></td>
                             <td><span class="adm-badge {{ $payMeta[1] }}">{{ $payMeta[0] }}</span></td>
                             <td><span class="adm-badge {{ $prodMeta[1] }}">{{ $prodMeta[0] }}</span></td>

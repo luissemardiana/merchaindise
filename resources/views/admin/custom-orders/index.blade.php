@@ -90,7 +90,7 @@
                                 </td>
                                 <td>
                                     <span class="adm-badge">
-                                        {{ match ($co->category_key) { 'korsa' => 'Baju Korsa', default => ucfirst($co->category_key) } }}
+                                        {{ match ($co->category_key) { 'korsa' => 'Kemeja Korsa', default => ucfirst($co->category_key) } }}
                                     </span>
                                 </td>
                                 <td class="adm-num">{{ $co->quantity ?? '-' }}</td>
@@ -103,7 +103,7 @@
                                                 if (str_starts_with($coDigits, '0')) {
                                                     $coDigits = '62' . substr($coDigits, 1);
                                                 }
-                                                $catLabel = match ($co->category_key) { 'korsa' => 'Baju Korsa', default => ucfirst($co->category_key) };
+                                                $catLabel = match ($co->category_key) { 'korsa' => 'Kemeja Korsa', default => ucfirst($co->category_key) };
                                                 $followMsg = 'Halo ' . ($co->customer_name ?: 'Kak') . ", terkait konsultasi Custom {$catLabel} di MBAUNIFORM, apakah ada update lebih lanjut?";
                                             @endphp
                                             <a href="https://wa.me/{{ $coDigits }}?text={{ rawurlencode($followMsg) }}" target="_blank" rel="noopener" class="adm-btn adm-btn--outline adm-btn--sm">
@@ -158,7 +158,7 @@
                         <option value="jaket" @selected($selectedCat === 'jaket')>Jaket</option>
                         <option value="batik" @selected($selectedCat === 'batik')>Batik</option>
                         <option value="kaos" @selected($selectedCat === 'kaos')>Kaos</option>
-                        <option value="korsa" @selected($selectedCat === 'korsa')>Baju Korsa</option>
+                        <option value="korsa" @selected($selectedCat === 'korsa')>Kemeja Korsa</option>
                         <option value="custom" @selected($selectedCat === 'custom')>Custom Lainnya</option>
                     </select>
                 </div>

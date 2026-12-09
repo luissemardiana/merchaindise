@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -18,6 +19,7 @@ class Product extends Model
         'price',
         'stock',
         'is_featured',
+        'sort_order',
     ];
 
     protected function casts(): array
@@ -25,7 +27,13 @@ class Product extends Model
         return [
             'price' => 'decimal:2',
             'is_featured' => 'boolean',
+            'sort_order' => 'integer',
         ];
+    }
+
+    public function scopeOrderedForDisplay(Builder $query): Builder
+    {
+        return $query->orderBy('sort_order')->orderBy('id');
     }
 
     public function category(): BelongsTo

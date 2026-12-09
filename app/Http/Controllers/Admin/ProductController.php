@@ -37,7 +37,7 @@ class ProductController extends Controller
                 });
             })
             ->when($categoryId, fn ($query) => $query->where('category_id', $categoryId))
-            ->orderBy('id')
+            ->orderedForDisplay()
             ->get();
 
         $categories = Category::orderBy('name')->get();
@@ -47,7 +47,8 @@ class ProductController extends Controller
 
     public function create(): View
     {
-        $product = new Product(['stock' => 0, 'is_featured' => false]);
+        $nextSortOrder = ((int) Product::max('sort_order')) + 1;
+        $product = new Product(['stock' => 0, 'is_featured' => false, 'sort_order' => $nextSortOrder]);
         $categories = Category::orderBy('name')->get();
         $sizes = Size::whereNotIn('code', ['P_LENGTH', 'L_WIDTH'])->orderBy('sort_order')->get();
         $selectedSizeIds = $sizes->pluck('id')->all();
@@ -68,6 +69,7 @@ class ProductController extends Controller
                 'price' => $validated['price'],
                 'stock' => $validated['stock'],
                 'is_featured' => $request->boolean('is_featured'),
+                'sort_order' => (int) ($validated['sort_order'] ?? (((int) Product::max('sort_order')) + 1)),
                 'description' => $validated['description'] ?? null,
             ]);
 
@@ -104,6 +106,7 @@ class ProductController extends Controller
                 'price' => $validated['price'],
                 'stock' => $validated['stock'],
                 'is_featured' => $request->boolean('is_featured'),
+                'sort_order' => (int) ($validated['sort_order'] ?? $product->sort_order ?? 100),
                 'description' => $validated['description'] ?? null,
             ]);
 
@@ -149,6 +152,7 @@ class ProductController extends Controller
             'material' => ['nullable', 'string', 'max:160'],
             'price' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
+            'sort_order' => ['nullable', 'integer', 'min:1'],
             'description' => ['nullable', 'string'],
             'size_ids' => ['nullable', 'array'],
             'size_ids.*' => ['integer', 'exists:sizes,id'],

@@ -106,7 +106,7 @@
                         <path d="M15 21V10"/>
                         <path d="M2 10l10-7 10 7"/>
                     </svg>
-                    <span>Rekening Bank</span>
+                    <span>Rekening &amp; QRIS</span>
                 </span>
             </a>
             <a href="{{ route('admin.settings.index') }}" class="adm-nav-link {{ request()->routeIs('admin.settings.*') ? 'is-active' : '' }}" @if(request()->routeIs('admin.settings.*')) aria-current="page" @endif>

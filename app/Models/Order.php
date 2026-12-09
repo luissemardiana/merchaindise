@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class Order extends Model
 {
@@ -165,6 +166,106 @@ class Order extends Model
         }
 
         return 'https://wa.me/' . rawurlencode($digits) . '?text=' . rawurlencode($this->buildWhatsappMessage());
+    }
+
+    /**
+     * @param  Collection<int, BankAccount>  $paymentMethods
+     */
+    public function buildInvoiceWhatsappMessage(Collection $paymentMethods, bool $includeQrisLink = false): string
+    {
+        $itemsSubtotal = $this->itemsSubtotal();
+        $shippingCost = (float) $this->shipping_cost;
+        $adminFee = (float) $this->admin_fee;
+        $fmt = fn (float $amount): string => 'Rp ' . number_format($amount, 0, ',', '.');
+        $sep = '──────────────────────';
+
+        $lines = [
+            'Halo *' . ($this->customer?->full_name ?: 'Kak') . '*, berikut rekap tagihan pesanan *MBAUNIFORM* kamu:',
+            '',
+            "*NO. PESANAN: {$this->order_number}*",
+            $sep,
+            '',
+            '*DETAIL PESANAN*',
+            '- Pengiriman: ' . $this->shippingOptionLabel(),
+            '',
+            '*RINCIAN BIAYA*',
+            '- Subtotal Produk: ' . $fmt($itemsSubtotal),
+            '- Ongkos Kirim: ' . $fmt($shippingCost),
+        ];
+
+        if ($adminFee > 0) {
+            $lines[] = '- Biaya Admin: ' . $fmt($adminFee);
+        }
+
+        $lines[] = '- *Total Akhir: ' . $fmt((float) $this->total) . '*';
+
+        $activeMethods = $paymentMethods->filter(fn (BankAccount $method) => (bool) $method->is_active)->values();
+        $bankTransfers = $activeMethods->filter(fn (BankAccount $method) => ! $method->isQris())->values();
+        $qrisMethods = $activeMethods->filter(fn (BankAccount $method) => $method->isQris())->values();
+
+        if ($activeMethods->isNotEmpty()) {
+            $lines[] = '';
+            $lines[] = '*METODE PEMBAYARAN*';
+
+            if ($bankTransfers->isNotEmpty()) {
+                if ($qrisMethods->isNotEmpty()) {
+                    $lines[] = '_Transfer Bank:_';
+                }
+                foreach ($bankTransfers as $bank) {
+                    $lines[] = "- *{$bank->bank_name}*: *{$bank->account_number}* (a.n. {$bank->account_name})";
+                }
+            }
+
+            if ($qrisMethods->isNotEmpty()) {
+                if ($bankTransfers->isNotEmpty()) {
+                    $lines[] = '';
+                    $lines[] = '_QRIS:_';
+                }
+                foreach ($qrisMethods as $qris) {
+                    $qrisLine = "- *{$qris->bank_name}* (a.n. {$qris->account_name})";
+                    if (filled($qris->account_number)) {
+                        $qrisLine .= " · NMID: {$qris->account_number}";
+                    }
+                    $lines[] = $qrisLine;
+                    if ($includeQrisLink) {
+                        $qrisLink = $qris->publicQrisUrl();
+                        if ($qrisLink) {
+                            $lines[] = "  Scan / Unduh QRIS: {$qrisLink}";
+                        }
+                    } else {
+                        $lines[] = '  _(Gambar QRIS dikirim langsung di chat ini)_';
+                    }
+                }
+            }
+        }
+
+        $lines[] = $sep;
+        $lines[] = '';
+        $lines[] = $qrisMethods->isNotEmpty()
+            ? 'Silakan kirim bukti pembayaran di chat ini setelah transfer / scan QRIS ya. Terima kasih!'
+            : 'Silakan kirim bukti transfer di chat ini setelah pembayaran ya. Terima kasih!';
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * @param  Collection<int, BankAccount>  $paymentMethods
+     */
+    public function invoiceWhatsappUrl(Collection $paymentMethods, bool $includeQrisLink = false): ?string
+    {
+        if (! $this->customer?->whatsapp) {
+            return null;
+        }
+
+        $digits = preg_replace('/[^0-9]/', '', (string) $this->customer->whatsapp);
+        if (! $digits) {
+            return null;
+        }
+        if (str_starts_with($digits, '0')) {
+            $digits = '62' . substr($digits, 1);
+        }
+
+        return 'https://wa.me/' . rawurlencode($digits) . '?text=' . rawurlencode($this->buildInvoiceWhatsappMessage($paymentMethods, $includeQrisLink));
     }
 
     public function checkoutTransaction(): BelongsTo

@@ -7,15 +7,23 @@
     {{-- Section 1: Framed Rounded Hero + Blur-In Reveal --}}
     <section class="tw-hero-wrap tw-snap-section" aria-labelledby="hero-title">
         <div class="tw-hero-frame-card">
-            <img
-                class="tw-hero-bg-img"
-                src="{{ asset('assets/images/hero-studio-rack.jpg') }}"
-                alt=""
-                width="1200"
-                height="900"
-                fetchpriority="high"
-                aria-hidden="true"
-            >
+            <picture class="tw-hero-picture" aria-hidden="true">
+                <source
+                    media="(max-width: 767px)"
+                    srcset="{{ asset('assets/images/hero-studio-mobile.jpg') }}?v={{ filemtime(public_path('assets/images/hero-studio-mobile.jpg')) }}"
+                    width="864"
+                    height="1152"
+                >
+                <img
+                    class="tw-hero-bg-img"
+                    src="{{ asset('assets/images/hero-studio-rack.jpg') }}?v={{ filemtime(public_path('assets/images/hero-studio-rack.jpg')) }}"
+                    alt=""
+                    width="1344"
+                    height="756"
+                    fetchpriority="high"
+                    aria-hidden="true"
+                >
+            </picture>
             <div class="tw-hero-scrim" aria-hidden="true"></div>
             <div class="tw-hero-center tw-reveal">
                 <h1 id="hero-title" class="tw-hero-title">
@@ -31,12 +39,13 @@
 
     {{-- Running Text --}}
     @php
-        $marqueeItems = [
-            'Pre-order Jaket MBA dibuka 1-5 November 2026',
-            'Koleksi MBAUNIFORM: Jaket MBA, Batik Angkatan, Kaos MBA & Baju Korsa',
-            'Melayani Custom Apparel untuk Himpunan, Organisasi & Angkatan',
-            'Tersedia Pilihan Cutting, Motif & Panduan Size Chart Lengkap',
-        ];
+        $marqueeItems = array_values(array_filter([
+            'Official Merchandise MBA FEB UGM — Jaket MBA, Kemeja Korsa, Batik Angkatan & Kaos MBA',
+            'Pemesanan Resmi Terbuka · Ukuran Lengkap S hingga XXXL dengan Panduan Size Chart',
+            'Bisa Diambil Langsung di Kampus MM UGM (Tanpa Ongkir) atau Dikirim ke Alamat',
+            Route::has('custom.order') ? 'Melayani Custom Apparel untuk Himpunan, Organisasi & Angkatan' : null,
+            'Konfirmasi Pesanan & Pembayaran Praktis via Transfer Bank atau QRIS melalui WhatsApp Admin',
+        ]));
     @endphp
     <section class="tw-marquee-bar" aria-label="Informasi berjalan">
         <div class="tw-marquee-viewport">
@@ -57,7 +66,7 @@
     @php
         $tabItems = [];
         foreach ($featured->take(4) as $p) {
-            $img = $p->images->first()?->resolved_url ?? match ($p->slug) {
+            $fallbackImg = match ($p->slug) {
                 'varsity-triwear-26' => asset('assets/images/hmp-ugm-work-jacket.png'),
                 'batik-akademia' => asset('assets/images/batik-couple.png'),
                 'identity-heavy-tee' => asset('assets/images/kaos-mba-studio.jpg'),
@@ -68,11 +77,18 @@
                 'varsity-triwear-26' => 'Jaket MBA',
                 'batik-akademia' => 'Batik Angkatan',
                 'identity-heavy-tee' => 'Kaos MBA',
-                'baju-korsa' => 'Baju Korsa',
+                'baju-korsa' => 'Kemeja Korsa',
                 default => $p->name,
             };
-            $summaryDesc = $p->description
-                ? trim(\Illuminate\Support\Str::before((string) $p->description, "\n\n"))
+            $gallery = $p->images->isNotEmpty()
+                ? $p->images->map(fn ($im) => [
+                    'url' => $im->resolved_url,
+                    'alt' => $im->alt_text ?: $displayTitle,
+                ])->values()->all()
+                : [['url' => $fallbackImg, 'alt' => $displayTitle]];
+            $normalizedDesc = trim(str_replace(["\r\n", "\r"], "\n", (string) $p->description));
+            $summaryDesc = $normalizedDesc !== ''
+                ? trim(\Illuminate\Support\Str::before($normalizedDesc, "\n\n"))
                 : 'Koleksi apparel kampus dengan potongan terukur dan bahan pilihan.';
             $tabItems[] = [
                 'id' => 'tab-' . $p->slug,
@@ -84,7 +100,7 @@
                 'price' => 'Rp ' . number_format((float) $p->price, 0, ',', '.'),
                 'cta' => 'Pilih Ukuran & Pesan',
                 'href' => route('product', $p->slug),
-                'image' => $img,
+                'images' => $gallery,
             ];
         }
     @endphp
@@ -141,17 +157,39 @@
                         @if($idx !== 0) hidden @endif
                     >
                         <div class="tw-stage-inner">
-                            <img
-                                src="{{ $tab['image'] }}"
-                                alt="{{ $tab['title'] }}"
-                                width="720"
-                                height="840"
-                                loading="lazy"
-                            >
-                            <div class="tw-stage-caption">
-                                <span>{{ $tab['label'] }}</span>
-                                <strong>{{ $tab['price'] }}</strong>
+                            <div class="tw-swipe-carousel" data-swipe-carousel>
+                                <div class="tw-swipe-track" data-swipe-track tabindex="0" aria-label="Galeri {{ $tab['title'] }}">
+                                    @foreach($tab['images'] as $imgIdx => $slide)
+                                        <div class="tw-swipe-slide" data-swipe-slide>
+                                            <img
+                                                src="{{ $slide['url'] }}"
+                                                alt="{{ $slide['alt'] }}"
+                                                width="1024"
+                                                height="1024"
+                                                draggable="false"
+                                                @if($idx === 0 && $imgIdx === 0) fetchpriority="high" @else loading="lazy" @endif
+                                            >
+                                        </div>
+                                    @endforeach
+                                </div>
+                                @if(count($tab['images']) > 1)
+                                    <button type="button" class="tw-swipe-arrow tw-swipe-arrow--prev" data-swipe-prev aria-label="Foto sebelumnya">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                                    </button>
+                                    <button type="button" class="tw-swipe-arrow tw-swipe-arrow--next" data-swipe-next aria-label="Foto berikutnya">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                                    </button>
+                                    <div class="tw-swipe-dots" aria-label="Indikator foto">
+                                        @foreach($tab['images'] as $imgIdx => $slide)
+                                            <button type="button" class="tw-swipe-dot {{ $imgIdx === 0 ? 'is-active' : '' }}" data-swipe-dot="{{ $imgIdx }}" aria-label="Tampilkan foto {{ $imgIdx + 1 }}" aria-pressed="{{ $imgIdx === 0 ? 'true' : 'false' }}"></button>
+                                        @endforeach
+                                    </div>
+                                @endif
                             </div>
+                            <a class="tw-stage-caption" href="{{ $tab['href'] }}" aria-label="Lihat detail {{ $tab['label'] }}, harga {{ $tab['price'] }}">
+                                <span class="tw-stage-caption-title">{{ $tab['label'] }}</span>
+                                <strong class="tw-stage-caption-price">{{ $tab['price'] }}</strong>
+                            </a>
                         </div>
                     </div>
                 @endforeach

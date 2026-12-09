@@ -25,7 +25,7 @@ class OrderController extends Controller
         $productionStatus = (string) $request->query('production_status', '');
 
         $orders = Order::query()
-            ->with(['customer', 'items'])
+            ->with(['customer', 'items.product.images'])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('order_number', 'like', "%{$search}%")
@@ -206,8 +206,8 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['customer', 'items', 'payments.bankAccount']);
-        $banks = BankAccount::where('is_active', true)->orderBy('bank_name')->get();
+        $order->load(['customer', 'items.product.images', 'payments.bankAccount']);
+        $banks = BankAccount::where('is_active', true)->orderedForDisplay()->get();
 
         return view('admin.orders.show', compact('order', 'banks'));
     }

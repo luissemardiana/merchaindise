@@ -36,4 +36,21 @@ class OrderItem extends Model
     {
         return $this->belongsTo(Product::class);
     }
+
+    public function resolvedThumbnailUrl(): string
+    {
+        $firstImage = $this->product?->images?->first();
+        if ($firstImage && $firstImage->resolved_url) {
+            return $firstImage->resolved_url;
+        }
+
+        return match ($this->product?->slug) {
+            'varsity-triwear-26' => asset('assets/images/jaket-mba-overview.png'),
+            'baju-korsa' => asset('assets/images/baju-korsa-overview.jpg'),
+            'batik-akademia' => asset('assets/images/batik-couple.png'),
+            'identity-heavy-tee' => asset('assets/images/kaos-mba-studio.jpg'),
+            'work-jacket-arunika' => asset('assets/images/work-jacket-arunika-studio.jpg'),
+            default => asset('assets/images/custom-apparel.png'),
+        };
+    }
 }

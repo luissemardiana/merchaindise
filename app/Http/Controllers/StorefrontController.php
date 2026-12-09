@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BankAccount;
 use App\Models\Category;
 use App\Models\CheckoutTransaction;
 use App\Models\Customer;
@@ -19,7 +20,7 @@ class StorefrontController extends Controller
     {
         $featured = Product::with(['category', 'images'])
             ->where('is_featured', true)
-            ->orderBy('id')
+            ->orderedForDisplay()
             ->limit(4)
             ->get();
 
@@ -37,7 +38,7 @@ class StorefrontController extends Controller
             ->when($activeCategory, function ($query, $slug) {
                 $query->whereHas('category', fn ($q) => $q->where('slug', $slug));
             })
-            ->orderBy('id')
+            ->orderedForDisplay()
             ->get();
 
         return view('storefront.shop', compact('products', 'categories', 'activeCategory'));
@@ -155,6 +156,19 @@ class StorefrontController extends Controller
             return redirect()->route('cart')->with('success', 'Keranjang masih kosong.');
         }
 
+        $productIds = collect($cart)->pluck('product_id')->filter()->unique()->all();
+        $productsById = Product::with('images')
+            ->whereIn('id', $productIds)
+            ->get()
+            ->keyBy('id');
+
+        foreach ($cart as $key => $item) {
+            $product = $productsById->get($item['product_id'] ?? null);
+            if ($product && $product->images->isNotEmpty()) {
+                $cart[$key]['image'] = $product->images->first()->resolved_url;
+            }
+        }
+
         $total = collect($cart)->sum(fn ($item) => $item['price'] * $item['quantity']);
 
         return view('storefront.checkout', compact('cart', 'total'));
@@ -266,5 +280,20 @@ class StorefrontController extends Controller
         $whatsappNumber = SiteSetting::getValue('whatsapp_number', '6285600604388');
 
         return view('storefront.custom-order', compact('whatsappNumber'));
+    }
+
+    public function qris(BankAccount $bankAccount)
+    {
+        if (! $bankAccount->isQris() || ! $bankAccount->qris_image_path) {
+            abort(404);
+        }
+
+        if (! $bankAccount->is_active && ! auth()->check()) {
+            abort(404);
+        }
+
+        return view('storefront.qris', [
+            'qris' => $bankAccount,
+        ]);
     }
 }

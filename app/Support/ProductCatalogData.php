@@ -35,22 +35,25 @@ final class ProductCatalogData
                 'slug' => 'varsity-triwear-26',
                 'material' => 'Superdenim Cotton Twill 12 oz (Blue Navy) · Full Furing Katun Asahi',
                 'description' => <<<'TEXT'
-Jaket kerja resmi angkatan berkerah (pointed collar) dalam warna Blue Navy yang tegas dan rapi untuk kegiatan akademik maupun lapangan. Menggunakan kain luar Superdenim Cotton Twill 12 oz dengan tenunan rapat dan lapisan dalam full furing katun Asahi hitam yang sejuk serta nyaman dipakai seharian.
+Jaket kerja resmi MBA FEB UGM berkerah (pointed collar) dalam warna Blue Navy yang tegas dan rapi untuk kegiatan kuliah, seminar, maupun aktivitas lapangan. Dibuat dari Superdenim Cotton Twill 12 oz bertenunan rapat dengan full furing katun Asahi hitam yang sejuk dipakai seharian.
 
 Spesifikasi & Detail Konstruksi:
-- Resleting depan full metal zipper warna silver yang kuat dan tidak mudah macet.
-- 1 saku bobok (welt pocket) di dada kanan dan 2 saku samping miring untuk penyimpanan harian.
-- Bordir komputer presisi berwarna putih & emblem resmi: logo "HEBAT BERGERAK" di dada kiri, emblem HMP & UGM di kedua lengan atas, serta tulisan "MAHASISWA PASCASARJANA UNIVERSITAS GADJAH MADA" di punggung.
+- Resleting depan full metal zipper warna silver yang kokoh dan halus saat digunakan.
+- 1 saku bobok (welt pocket) di dada kanan serta 2 saku samping miring untuk penyimpanan harian.
+- Bordir komputer presisi: emblem resmi UGM dengan tulisan "MBA / UGM" di dada kiri, lengan polos tanpa patch, serta tulisan "MASTER OF BUSINESS ADMINISTRATION UNIVERSITAS GADJAH MADA" di punggung.
 - Manset lengan berkancing tekan (snap button) dan waist tab adjuster di sisi pinggang kiri-kanan.
-- Tersedia dalam 2 pilihan cutting: Regular Fit (potongan standar klasik) dan Boxy Fit (panjang sedikit lebih ringkas dengan lingkar dada & bahu lebih lega).
+- Tersedia 2 pilihan cutting: Regular Fit (potongan standar klasik) dan Boxy Fit (panjang sedikit lebih ringkas dengan lingkar dada & bahu lebih lega).
 
-Perawatan: Cuci terbalik dengan air dingin, hindari pemutih, dan setrika suhu sedang dengan lapisan kain di atas area bordir.
+Perawatan: Cuci terbalik menggunakan air dingin tanpa pemutih, jemur di tempat teduh, dan setrika suhu sedang dengan lapisan kain di atas area bordir.
 TEXT,
                 'price' => 250000,
                 'stock' => 42,
                 'is_featured' => true,
+                'sort_order' => 1,
                 'images' => [
-                    ['url' => 'products/hmp-ugm-work-jacket.png', 'alt' => 'Jaket MBA tampak depan dan belakang', 'sort' => 1],
+                    ['url' => 'products/jaket-mba-overview.png', 'alt' => 'Jaket MBA tampak depan dan belakang', 'sort' => 1],
+                    ['url' => 'products/hmp-ugm-work-jacket.png', 'alt' => 'Jaket MBA tampak depan', 'sort' => 2],
+                    ['url' => 'products/jaket-mba-back.png', 'alt' => 'Jaket MBA tampak belakang', 'sort' => 3],
                 ],
                 'charts' => [
                     ['cutting' => 'Regular Fit', 'label' => 'S', 'length_cm' => 65.0, 'width_cm' => 52.0, 'shoulder_cm' => 45.0, 'sleeve_cm' => 60.0, 'notes' => 'TB 155–165 cm · BB 50–60 kg', 'sort_order' => 1],
@@ -78,21 +81,24 @@ TEXT,
                 'slug' => 'batik-akademia',
                 'material' => '100% Katun Primisima 40s (Handprint Cabut Warna) · Lapis Trikot Halus',
                 'description' => <<<'TEXT'
-Kemeja batik resmi angkatan dengan palet biru navy pekat dan krem sogan klasik yang dirancang untuk acara formal kampus, seminar, hingga sidang. Menggunakan 100% Katun Primisima 40s bertekstur halus dan ringan, diproses dengan teknik handprint cabut warna agar pewarnaan meresap kuat serta tidak mudah pudar.
+Koleksi batik resmi angkatan MBA FEB UGM dengan perpaduan biru navy pekat, krem sogan klasik, dan aksen flora emas untuk acara formal kampus, seminar, hingga sidang. Terbuat dari 100% Katun Primisima 40s bertekstur halus dengan teknik handprint cabut warna agar corak meresap kuat dan awet.
 
 Spesifikasi & Detail Konstruksi:
-- Lapisan dalam full trikot halus agar kain jatuh rapi, tidak menerawang, dan tetap berstruktur sepanjang hari.
-- Kerah kemeja tegak (regular collar) dengan plaket kancing depan tersembunyi (hidden button) untuk siluet bersih.
-- Penyesuaian pola jahitan (motif nyambung/matching) pada bagian dada depan dan sambungan lengan.
-- Tersedia dalam pilihan Motif Arsitektur dan Motif Garuda dengan manset lengan berkancing rapi.
+- Dilapisi full trikot halus di bagian dalam agar kain jatuh rapi, tidak menerawang, dan tetap berstruktur sepanjang hari.
+- Tersedia potongan Pria (kemeja berkerah tegak reguler dengan bukaan kancing rapi) dan potongan Wanita (blus berkerah shanghai V-neck dengan siluet pinggang elegan).
+- Penyesuaian pola jahitan (motif nyambung/matching) pada belahan dada depan dan sambungan lengan, dilengkapi manset berkancing rapi.
+- Tersedia dalam pilihan Motif Arsitektur dan Motif Garuda (tuliskan pilihan potongan Pria/Wanita pada kolom Catatan saat checkout).
 
-Perawatan: Cuci lembut menggunakan lerak atau deterjen cair tanpa pemutih, jemur di tempat teduh, dan setrika dari sisi dalam pada suhu rendah–sedang.
+Perawatan: Cuci lembut menggunakan lerak atau deterjen cair khusus batik tanpa pemutih, jemur di tempat teduh, dan setrika dari sisi dalam pada suhu rendah–sedang.
 TEXT,
-                'price' => 365000,
+                'price' => 225000,
                 'stock' => 36,
                 'is_featured' => true,
+                'sort_order' => 3,
                 'images' => [
-                    ['url' => 'products/batik-couple.png', 'alt' => 'Batik Angkatan warna navy sogan', 'sort' => 1],
+                    ['url' => 'products/batik-couple.png', 'alt' => 'Batik Angkatan couple pria dan wanita', 'sort' => 1],
+                    ['url' => 'products/batik-pria.png', 'alt' => 'Batik Angkatan pria', 'sort' => 2],
+                    ['url' => 'products/batik-wanita.png', 'alt' => 'Batik Angkatan wanita', 'sort' => 3],
                 ],
                 'charts' => [
                     ['cutting' => 'Regular Formal', 'label' => 'S', 'length_cm' => 69.0, 'width_cm' => 50.0, 'shoulder_cm' => 43.0, 'sleeve_cm' => 59.0, 'notes' => 'TB 158–166 cm · BB 50–58 kg', 'sort_order' => 1],
@@ -114,21 +120,24 @@ TEXT,
                 'slug' => 'identity-heavy-tee',
                 'material' => '100% Cotton Combed 20s Heavyweight (225 gsm · Enzyme Wash)',
                 'description' => <<<'TEXT'
-Kaos unisex harian berpotongan relaxed fit dengan bahu sedikit turun (dropped shoulder) yang jatuh rapi di badan tanpa terasa gerah. Dibuat dari 100% Cotton Combed 20s heavyweight 225 gsm dengan finishing enzyme wash sehingga kain terasa padat, halus, tidak menerawang, dan nyaman digunakan sebagai luaran maupun inner jaket.
+Kaos resmi MBA FEB UGM berpotongan relaxed fit unisex yang nyaman dipakai kuliah harian, kegiatan angkatan, maupun sebagai inner jaket. Menggunakan 100% Cotton Combed 20s heavyweight 225 gsm dengan finishing enzyme wash sehingga kain terasa padat, lembut, tidak menerawang, dan jatuh rapi.
 
 Spesifikasi & Detail Konstruksi:
-- Kerah bulat (crew neck) dengan rib katun tebal 2,5 cm yang kokoh dan tidak mudah bergelombang setelah dicuci berulang kali.
-- Jahitan rantai (chain stitch) pada bagian bahu dalam dilengkapi neck tape penutup jahitan agar nyaman di leher.
-- Jahitan overdeck dua jarum yang rapat pada ujung lengan dan kelim bawah.
-- Tersedia pilihan warna Jet Black, Navy, dan White untuk penggunaan kasual maupun kegiatan angkatan.
+- Hadir dengan grafis sablon presisi bertema identitas MBA UGM (tersedia referensi desain Navy Crest, Cream Minimalis, dan Navy Varsity pada galeri produk).
+- Kerah bulat (crew neck) dengan rib katun tebal 2,5 cm yang kokoh dan tidak mudah melar setelah pencucian berulang.
+- Jahitan rantai (chain stitch) pada bahu dalam dilengkapi neck tape penutup jahitan, serta overdeck dua jarum yang rapat pada ujung lengan dan kelim bawah.
+- Tersedia pilihan warna Jet Black, Navy, dan White dalam ukuran S hingga XXXL.
 
-Perawatan: Cuci dengan air suhu normal tanpa pemutih, hindari mesin pengering bersuhu tinggi agar penyusutan minimal, dan setrika pada suhu sedang.
+Perawatan: Cuci terbalik dengan air suhu normal tanpa pemutih, hindari mesin pengering bersuhu tinggi, dan hindari menyetrika langsung di atas permukaan sablon.
 TEXT,
-                'price' => 185000,
+                'price' => 125000,
                 'stock' => 70,
                 'is_featured' => true,
+                'sort_order' => 4,
                 'images' => [
-                    ['url' => 'products/kaos-mba-studio.jpg', 'alt' => 'Kaos MBA potongan relaxed fit', 'sort' => 1],
+                    ['url' => 'products/kaos-mba-studio.jpg', 'alt' => 'Kaos MBA Navy Crest', 'sort' => 1],
+                    ['url' => 'products/kaos-mba-white.jpg', 'alt' => 'Kaos MBA Cream Minimalis', 'sort' => 2],
+                    ['url' => 'products/kaos-mba-varsity.jpg', 'alt' => 'Kaos MBA Navy Varsity', 'sort' => 3],
                 ],
                 'charts' => [
                     ['cutting' => 'Relaxed Fit', 'label' => 'S', 'length_cm' => 67.0, 'width_cm' => 51.0, 'shoulder_cm' => 47.0, 'sleeve_cm' => 22.0, 'notes' => 'TB 155–165 cm · BB 48–58 kg', 'sort_order' => 1],
@@ -147,26 +156,29 @@ TEXT,
             ],
             [
                 'category_slug' => 'korsa',
-                'name' => 'Baju Korsa',
+                'name' => 'Kemeja Korsa',
                 'slug' => 'baju-korsa',
                 'material' => 'American Drill Grade A (Blue Navy) · Jahitan Double-Needle',
                 'description' => <<<'TEXT'
-Kemeja korsa (PDH) resmi angkatan dan organisasi dalam warna Blue Navy yang rapi, tegas, dan nyaman dipakai untuk rapat, kegiatan akademik, maupun tugas lapangan. Menggunakan kain American Drill Grade A dengan tenunan rapat yang tidak mudah kusut, tetap sejuk saat dikenakan seharian, serta kuat untuk bordir komputer logo organisasi.
+Kemeja korsa (PDH) resmi MBA FEB UGM berwarna Blue Navy yang rapi, berwibawa, dan nyaman dikenakan untuk rapat, acara akademik, hingga kunjungan lapangan. Menggunakan kain American Drill Grade A bertenunan rapat yang tidak mudah kusut, tetap adem, dan kokoh menopang bordir komputer.
 
 Spesifikasi & Detail Konstruksi:
-- Kerah kemeja tegak (pointed collar) dengan bukaan kancing penuh di bagian depan dan jahitan rantai yang rapi.
-- 2 saku dada bertutup kancing (flap pocket) yang fungsional, dilengkapi slot pena khusus pada saku kiri.
-- Skoder bahu (epaulette) berkancing di kiri dan kanan untuk tampilan PDH kampus yang berstruktur.
-- Tersedia dalam 2 pilihan lengan: Lengan Panjang (dilengkapi manset berkancing dan skoder lipat lengan) serta Lengan Pendek.
-- Konstruksi jahitan double-needle topstitch pada bahu dan sisi badan agar tahan lama untuk pemakaian rutin.
+- Kerah kemeja tegak (pointed collar) dengan bukaan kancing penuh, skoder bahu (epaulette) berkancing, dan jahitan double-needle topstitch yang tahan lama.
+- 2 saku dada bertutup kancing (flap pocket) yang fungsional dan rapi.
+- Bordir komputer presisi: "FAKULTAS EKONOMIKA DAN BISNIS UNIVERSITAS GADJAH MADA" di dada kanan, bordir nama pemesan di dada kiri, bendera Merah Putih di lengan kanan, serta emblem resmi UGM di lengan kiri.
+- Bagian punggung dilengkapi bordir "MASTER OF BUSINESS ADMINISTRATION UNIVERSITAS GADJAH MADA" di atas aksen list garis putih (piping) melintang.
+- Tersedia pilihan Lengan Panjang (dengan manset berkancing & pengait lipat lengan) serta Lengan Pendek. Cantumkan nama untuk bordir dada kiri pada kolom Catatan saat checkout.
 
-Perawatan: Cuci dengan air suhu normal menggunakan deterjen lembut, hindari pemutih, jemur terbalik di tempat teduh, dan setrika suhu sedang.
+Perawatan: Cuci menggunakan air suhu normal dengan deterjen lembut tanpa pemutih, jemur terbalik di tempat teduh, dan setrika pada suhu sedang.
 TEXT,
-                'price' => 215000,
+                'price' => 175000,
                 'stock' => 48,
                 'is_featured' => true,
+                'sort_order' => 2,
                 'images' => [
-                    ['url' => 'products/baju-korsa-studio.jpg', 'alt' => 'Baju Korsa PDH warna Blue Navy tampak depan', 'sort' => 1],
+                    ['url' => 'products/baju-korsa-overview.jpg', 'alt' => 'Kemeja Korsa tampak depan dan belakang', 'sort' => 1],
+                    ['url' => 'products/baju-korsa-studio.jpg', 'alt' => 'Kemeja Korsa tampak depan', 'sort' => 2],
+                    ['url' => 'products/baju-korsa-back.jpg', 'alt' => 'Kemeja Korsa tampak belakang', 'sort' => 3],
                 ],
                 'charts' => [
                     ['cutting' => 'Lengan Panjang', 'label' => 'S', 'length_cm' => 68.0, 'width_cm' => 50.0, 'shoulder_cm' => 43.0, 'sleeve_cm' => 59.0, 'notes' => 'TB 155–165 cm · BB 48–58 kg', 'sort_order' => 1],
@@ -194,19 +206,20 @@ TEXT,
                 'slug' => 'work-jacket-arunika',
                 'material' => '100% Cotton Duck Canvas 12 oz (Olive Khaki · Garment Washed)',
                 'description' => <<<'TEXT'
-Chore work jacket bernuansa Olive Khaki dengan siluet utilitarian yang clean dan kokoh untuk aktivitas studio, lapangan, maupun kuliah harian. Menggunakan 100% Cotton Duck Canvas 12 oz yang tebal, tahan gesek, dan sudah melalui proses garment wash sehingga terasa lebih lemas dan nyaman sejak pemakaian pertama.
+Chore work jacket bernuansa Olive Khaki dengan siluet utilitarian yang bersih dan kokoh untuk aktivitas studio, lapangan, maupun kuliah harian. Menggunakan 100% Cotton Duck Canvas 12 oz yang tebal, tahan gesek, dan sudah melalui proses garment wash agar terasa lebih lemas sejak pemakaian pertama.
 
 Spesifikasi & Detail Konstruksi:
 - Bukaan depan model button-front dengan 4 kancing resin matte berwarna cokelat gelap yang kuat dan kerah kemeja klasik.
-- 1 saku tempel (patch pocket) berujung bevel di dada kiri serta 2 saku tempel berukuran besar di pinggang depan untuk menyimpan buku catatan atau ponsel.
-- Konstruksi jahitan double-needle topstitch di bahu, ketiak, dan tepi saku untuk daya tahan ekstra.
-- Ujung lengan bermanset dengan kancing lipat agar mudah digulung rapi.
+- 1 saku tempel (patch pocket) berujung bevel di dada kiri serta 2 saku tempel besar di pinggang depan untuk menyimpan buku catatan atau ponsel.
+- Konstruksi jahitan double-needle topstitch pada bahu, ketiak, dan tepi saku untuk daya tahan ekstra.
+- Ujung lengan bermanset dengan kancing lipat agar mudah digulung rapi saat beraktivitas.
 
-Perawatan: Cuci terpisah pada pencucian pertama, hindari pemutih, jemur tanpa diperas berlebihan, dan setrika suhu sedang.
+Perawatan: Cuci terpisah pada pencucian pertama dengan air dingin tanpa pemutih, jemur tanpa diperas berlebihan, dan setrika pada suhu sedang.
 TEXT,
-                'price' => 425000,
+                'price' => 285000,
                 'stock' => 21,
                 'is_featured' => false,
+                'sort_order' => 5,
                 'images' => [
                     ['url' => 'products/work-jacket-arunika-studio.jpg', 'alt' => 'Work Jacket Arunika warna Olive Khaki', 'sort' => 1],
                 ],

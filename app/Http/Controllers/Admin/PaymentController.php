@@ -57,7 +57,7 @@ class PaymentController extends Controller
             ->limit(100)
             ->get();
 
-        $allBanks = BankAccount::orderBy('bank_name')->get();
+        $allBanks = BankAccount::orderedForDisplay()->get();
         $banks = $allBanks->where('is_active', true)->values();
 
         return view('admin.payments.index', compact(
@@ -145,31 +145,6 @@ class PaymentController extends Controller
         });
 
         return back()->with('success', 'Pembayaran ditolak.');
-    }
-
-    public function update(Request $request, Payment $payment): RedirectResponse
-    {
-        $validated = $request->validate([
-            'status' => ['required', 'in:waiting_verification,approved,rejected'],
-        ]);
-
-        DB::transaction(function () use ($payment, $validated): void {
-            $payment->update([
-                'status' => $validated['status'],
-                'verified_at' => $validated['status'] === 'waiting_verification' ? null : now(),
-            ]);
-
-            if ($payment->order) {
-                $orderUpdates = ['payment_status' => $validated['status']];
-                if ($validated['status'] === 'approved') {
-                    $orderUpdates['production_status'] = $payment->order->production_status === 'completed' ? 'completed' : 'processing';
-                    $orderUpdates['admin_confirmed_at'] = now();
-                }
-                $payment->order->update($orderUpdates);
-            }
-        });
-
-        return back()->with('success', 'Status verifikasi pembayaran berhasil diperbarui.');
     }
 
     public function destroy(Payment $payment): RedirectResponse
