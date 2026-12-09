@@ -21,6 +21,14 @@ trait HasResolvedImageUrl
             return $this->image_url;
         }
 
-        return asset('storage/' . ltrim($this->image_url, '/'));
+        $relative = ltrim($this->image_url, '/');
+        $url = asset('storage/' . $relative);
+        $fullPath = storage_path('app/public/' . $relative);
+
+        if (is_file($fullPath)) {
+            $url .= '?v=' . filemtime($fullPath);
+        }
+
+        return $url;
     }
 }

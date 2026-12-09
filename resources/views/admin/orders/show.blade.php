@@ -9,43 +9,15 @@
     $adminFee = (float) $order->admin_fee;
     $isDelivery = $order->shipping_option === \App\Models\Order::SHIPPING_DELIVERY;
 
-    $waCustomerUrl = null;
-    if ($order->customer?->whatsapp) {
-        $waDigits = preg_replace('/[^0-9]/', '', (string) $order->customer->whatsapp);
-        if (str_starts_with($waDigits, '0')) {
-            $waDigits = '62' . substr($waDigits, 1);
-        }
-        $fmt = fn (float $amount): string => 'Rp ' . number_format($amount, 0, ',', '.');
-        $sep = '──────────────────────';
-        $replyLines = [
-            'Halo *' . ($order->customer->full_name ?: 'Kak') . '*, berikut rekap tagihan pesanan *MBAUNIFORM* kamu:',
-            '',
-            "*NO. PESANAN: {$order->order_number}*",
-            $sep,
-            '',
-            '*DETAIL PESANAN*',
-            '- Pengiriman: ' . $order->shippingOptionLabel(),
-            '',
-            '*RINCIAN BIAYA*',
-            '- Subtotal Produk: ' . $fmt($itemsSubtotal),
-            '- Ongkos Kirim: ' . $fmt($shippingCost),
-        ];
-        if ($adminFee > 0) {
-            $replyLines[] = '- Biaya Admin: ' . $fmt($adminFee);
-        }
-        $replyLines[] = '- *Total Akhir: ' . $fmt((float) $order->total) . '*';
-        if ($banks->isNotEmpty()) {
-            $replyLines[] = '';
-            $replyLines[] = '*REKENING PEMBAYARAN*';
-            foreach ($banks as $bank) {
-                $replyLines[] = "- *{$bank->bank_name}*: *{$bank->account_number}* (a.n. {$bank->account_name})";
-            }
-        }
-        $replyLines[] = $sep;
-        $replyLines[] = '';
-        $replyLines[] = 'Silakan kirim bukti transfer di chat ini setelah pembayaran ya. Terima kasih!';
-        $waCustomerUrl = 'https://wa.me/' . $waDigits . '?text=' . rawurlencode(implode("\n", $replyLines));
-    }
+    $invoiceMessage = $order->buildInvoiceWhatsappMessage($banks);
+    $waCustomerUrl = $order->invoiceWhatsappUrl($banks);
+    $activeQrisMethods = $banks->filter(fn ($method) => $method->isQris() && $method->qris_image_url)->values();
+    $primaryQris = $activeQrisMethods->first();
+    $qrisSharePayload = $activeQrisMethods->map(fn ($qris) => [
+        'url' => $qris->qris_image_url,
+        'label' => $qris->bank_name,
+        'filename' => pathinfo($qris->qrisDownloadFilename(), PATHINFO_FILENAME) . '.png',
+    ])->values()->all();
 @endphp
 
 <div class="adm-page-head">
@@ -87,10 +59,25 @@
                     </thead>
                     <tbody>
                         @foreach($order->items as $item)
+                            @php
+                                $itemThumb = $item->resolvedThumbnailUrl();
+                            @endphp
                             <tr>
                                 <td>
-                                    <strong>{{ $item->product_name }}</strong>
-                                    <div class="adm-muted">{{ $item->category_name }}</div>
+                                    <div class="adm-media-cell">
+                                        <img
+                                            src="{{ $itemThumb }}"
+                                            alt="{{ $item->product_name }}"
+                                            class="adm-thumb adm-thumb--square"
+                                            width="52"
+                                            height="52"
+                                            loading="lazy"
+                                        >
+                                        <div>
+                                            <strong>{{ $item->product_name }}</strong>
+                                            <div class="adm-muted">{{ $item->category_name }}</div>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td>
                                     {{ $item->selected_size_name }}
@@ -143,7 +130,7 @@
                     <table class="adm-table">
                         <thead>
                             <tr>
-                                <th>Bank</th>
+                                <th>Metode / Bank</th>
                                 <th>Nominal</th>
                                 <th>Status</th>
                                 <th>Dikirim</th>
@@ -214,12 +201,12 @@
 
                 <div class="adm-form-grid adm-form-grid--2">
                     <div class="adm-field">
-                        <label for="pay-bank" class="adm-label">Rekening Tujuan</label>
+                        <label for="pay-bank" class="adm-label">Metode / Rekening Tujuan</label>
                         <select id="pay-bank" name="bank_account_id" class="adm-select">
-                            <option value="">-- Pilih Rekening (Opsional) --</option>
+                            <option value="">-- Pilih Metode Pembayaran (Opsional) --</option>
                             @foreach($banks as $bank)
                                 <option value="{{ $bank->id }}" @selected((string) old('bank_account_id') === (string) $bank->id)>
-                                    {{ $bank->bank_name }} - {{ $bank->account_number }} (a.n. {{ $bank->account_name }})
+                                    {{ $bank->displayLabel() }}
                                 </option>
                             @endforeach
                         </select>
@@ -227,7 +214,7 @@
 
                     <div class="adm-field">
                         <label for="pay-amount" class="adm-label">Nominal Transfer (Rp)</label>
-                        <input id="pay-amount" type="number" name="amount" value="{{ old('amount', (int) $order->total) }}" min="1" step="1" required class="adm-input">
+                        <input id="pay-amount" type="number" name="amount" value="{{ old('amount', (int) $order->total) }}" min="1" step="1" inputmode="numeric" required class="adm-input adm-input--amount">
                     </div>
 
                     <div class="adm-field">
@@ -261,7 +248,17 @@
             <div class="adm-card-head">
                 <h3>Data Pembeli &amp; Pengiriman</h3>
                 @if($waCustomerUrl)
-                    <a href="{{ $waCustomerUrl }}" target="_blank" rel="noopener" class="adm-btn adm-btn--outline adm-btn--sm">
+                    <a
+                        id="adm-send-wa-btn"
+                        href="{{ $waCustomerUrl }}"
+                        target="_blank"
+                        rel="noopener"
+                        class="adm-btn adm-btn--outline adm-btn--sm"
+                        @if($primaryQris)
+                            data-qris-copy-url="{{ $primaryQris->qris_image_url }}"
+                            data-qris-label="{{ $primaryQris->bank_name }}"
+                        @endif
+                    >
                         <x-admin-icon name="chat" />
                         <span>Kirim Tagihan WA</span>
                     </a>
@@ -304,6 +301,50 @@
                     <strong>{{ $order->customer?->address ?? '-' }}</strong>
                 </div>
             </div>
+
+            @if($banks->isNotEmpty())
+                <div class="adm-payment-summary">
+                    <div class="adm-payment-summary-head">
+                        <span class="adm-muted">Terkirim di tagihan WA ({{ $banks->count() }} metode aktif):</span>
+                        <a href="{{ route('admin.bank-accounts.index') }}" class="adm-link" style="font-size:0.8rem;">Kelola</a>
+                    </div>
+                    <div class="adm-payment-chips">
+                        @foreach($banks as $bank)
+                            <span class="adm-badge {{ $bank->isQris() ? 'adm-badge--info' : '' }}">
+                                {{ $bank->isQris() ? (str_starts_with(strtoupper($bank->bank_name), 'QRIS') ? $bank->bank_name : 'QRIS · ' . $bank->bank_name) : $bank->bank_name }}
+                            </span>
+                        @endforeach
+                    </div>
+                    @if($activeQrisMethods->isNotEmpty())
+                        <div class="adm-btn-group">
+                            <button type="button" id="adm-share-wa-btn" class="adm-btn adm-btn--sm" hidden>
+                                <x-admin-icon name="share" />
+                                <span>Bagikan Tagihan + QRIS</span>
+                            </button>
+                            @foreach($activeQrisMethods as $qris)
+                                <button
+                                    type="button"
+                                    class="adm-btn adm-btn--outline adm-btn--sm"
+                                    data-copy-qris-btn
+                                    data-qris-copy-url="{{ $qris->qris_image_url }}"
+                                    data-qris-label="{{ $qris->bank_name }}"
+                                >
+                                    <x-admin-icon name="copy" />
+                                    <span>{{ $activeQrisMethods->count() > 1 ? 'Salin ' . $qris->bank_name : 'Salin Gambar QRIS' }}</span>
+                                </button>
+                                <a href="{{ $qris->qris_image_url }}" download="{{ $qris->qrisDownloadFilename() }}" class="adm-btn adm-btn--outline adm-btn--sm">
+                                    <x-admin-icon name="download" />
+                                    <span>Unduh QRIS</span>
+                                </a>
+                            @endforeach
+                        </div>
+                        <p class="adm-hint">
+                            Klik <strong>Kirim Tagihan WA</strong> untuk otomatis menyalin gambar QRIS — di chat WA tinggal tekan <strong>Ctrl+V</strong> (atau <strong>⌘+V</strong>) untuk mengirim fotonya langsung.
+                        </p>
+                        <div id="adm-qris-feedback" class="adm-qris-feedback" role="status" aria-live="polite" hidden></div>
+                    @endif
+                </div>
+            @endif
         </section>
 
         <section class="adm-card">
@@ -353,7 +394,8 @@
                             value="{{ old('shipping_cost', (int) $order->shipping_cost) }}"
                             min="0"
                             step="1"
-                            class="adm-input"
+                            inputmode="numeric"
+                            class="adm-input adm-input--amount"
                             data-fee-input
                         >
                     </div>
@@ -367,7 +409,8 @@
                             value="{{ old('admin_fee', (int) $order->admin_fee) }}"
                             min="0"
                             step="1"
-                            class="adm-input"
+                            inputmode="numeric"
+                            class="adm-input adm-input--amount"
                             data-fee-input
                         >
                     </div>
@@ -420,6 +463,168 @@
 
         shippingInput.addEventListener('input', updateTotal);
         adminFeeInput.addEventListener('input', updateTotal);
+    })();
+
+    (function () {
+        const qrisList = @json($qrisSharePayload);
+        if (!qrisList.length) return;
+
+        const invoiceText = @json($invoiceMessage);
+        const orderTitle = @json('Tagihan ' . $order->order_number . ' - MBAUNIFORM');
+        const sendWaBtn = document.getElementById('adm-send-wa-btn');
+        const shareWaBtn = document.getElementById('adm-share-wa-btn');
+        const feedbackEl = document.getElementById('adm-qris-feedback');
+        const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+        const pasteShortcut = isMac ? '⌘+V' : 'Ctrl+V';
+
+        const pngBlobCache = new Map();
+        const pngPromiseCache = new Map();
+
+        function showFeedback(message, tone) {
+            if (!feedbackEl) return;
+            feedbackEl.textContent = message;
+            feedbackEl.classList.remove('adm-qris-feedback--ok', 'adm-qris-feedback--warn');
+            feedbackEl.classList.add(tone === 'ok' ? 'adm-qris-feedback--ok' : 'adm-qris-feedback--warn');
+            feedbackEl.hidden = false;
+        }
+
+        function imageUrlToPngBlob(url) {
+            if (pngBlobCache.has(url)) {
+                return Promise.resolve(pngBlobCache.get(url));
+            }
+            if (pngPromiseCache.has(url)) {
+                return pngPromiseCache.get(url);
+            }
+
+            const promise = fetch(url, { credentials: 'same-origin' })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('Gagal memuat gambar QRIS.');
+                    return res.blob();
+                })
+                .then(function (rawBlob) {
+                    return new Promise(function (resolve, reject) {
+                        const objectUrl = URL.createObjectURL(rawBlob);
+                        const img = new Image();
+                        img.onload = function () {
+                            try {
+                                const canvas = document.createElement('canvas');
+                                canvas.width = img.naturalWidth || img.width;
+                                canvas.height = img.naturalHeight || img.height;
+                                const ctx = canvas.getContext('2d');
+                                if (!ctx) {
+                                    URL.revokeObjectURL(objectUrl);
+                                    reject(new Error('Canvas tidak tersedia.'));
+                                    return;
+                                }
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                                ctx.drawImage(img, 0, 0);
+                                canvas.toBlob(function (pngBlob) {
+                                    URL.revokeObjectURL(objectUrl);
+                                    if (!pngBlob) {
+                                        reject(new Error('Konversi PNG gagal.'));
+                                        return;
+                                    }
+                                    pngBlobCache.set(url, pngBlob);
+                                    resolve(pngBlob);
+                                }, 'image/png');
+                            } catch (err) {
+                                URL.revokeObjectURL(objectUrl);
+                                reject(err);
+                            }
+                        };
+                        img.onerror = function () {
+                            URL.revokeObjectURL(objectUrl);
+                            reject(new Error('Gambar QRIS tidak valid.'));
+                        };
+                        img.src = objectUrl;
+                    });
+                })
+                .catch(function (err) {
+                    pngPromiseCache.delete(url);
+                    throw err;
+                });
+
+            pngPromiseCache.set(url, promise);
+            return promise;
+        }
+
+        // Preload QRIS PNG blobs so clipboard copy runs immediately inside user click gesture.
+        qrisList.forEach(function (item) {
+            imageUrlToPngBlob(item.url).catch(function () {});
+        });
+
+        async function copyQrisToClipboard(url, label) {
+            if (!window.isSecureContext || !navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof window.ClipboardItem !== 'function') {
+                showFeedback('Salin otomatis gambar QRIS memerlukan HTTPS atau localhost. Gunakan tombol Unduh QRIS untuk melampirkan gambar secara manual.', 'warn');
+                return false;
+            }
+
+            try {
+                const payload = pngBlobCache.has(url) ? pngBlobCache.get(url) : imageUrlToPngBlob(url);
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': payload })]);
+                showFeedback('Gambar ' + label + ' berhasil disalin! Di chat WhatsApp, tekan ' + pasteShortcut + ' lalu Enter untuk mengirim fotonya langsung.', 'ok');
+                return true;
+            } catch (err) {
+                try {
+                    const resolvedBlob = await imageUrlToPngBlob(url);
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': resolvedBlob })]);
+                    showFeedback('Gambar ' + label + ' berhasil disalin! Di chat WhatsApp, tekan ' + pasteShortcut + ' lalu Enter untuk mengirim fotonya langsung.', 'ok');
+                    return true;
+                } catch (fallbackErr) {
+                    showFeedback('Browser memblokir salin otomatis gambar QRIS. Gunakan tombol Unduh QRIS untuk melampirkan manual.', 'warn');
+                    return false;
+                }
+            }
+        }
+
+        if (sendWaBtn && sendWaBtn.dataset.qrisCopyUrl) {
+            sendWaBtn.addEventListener('click', function () {
+                copyQrisToClipboard(sendWaBtn.dataset.qrisCopyUrl, sendWaBtn.dataset.qrisLabel || 'QRIS');
+            });
+        }
+
+        document.querySelectorAll('[data-copy-qris-btn]').forEach(function (btn) {
+            btn.addEventListener('click', async function () {
+                const span = btn.querySelector('span');
+                const originalText = span ? span.textContent : '';
+                const copied = await copyQrisToClipboard(btn.dataset.qrisCopyUrl, btn.dataset.qrisLabel || 'QRIS');
+                if (copied && span) {
+                    span.textContent = 'QRIS Tersalin!';
+                    window.setTimeout(function () {
+                        span.textContent = originalText;
+                    }, 2500);
+                }
+            });
+        });
+
+        if (shareWaBtn && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+            try {
+                const probeFile = new File([new Blob([''], { type: 'image/png' })], 'qris.png', { type: 'image/png' });
+                if (navigator.canShare({ files: [probeFile] })) {
+                    shareWaBtn.hidden = false;
+                    shareWaBtn.addEventListener('click', async function () {
+                        try {
+                            const files = await Promise.all(qrisList.map(async function (item) {
+                                const blob = await imageUrlToPngBlob(item.url);
+                                return new File([blob], item.filename, { type: 'image/png' });
+                            }));
+                            await navigator.share({
+                                title: orderTitle,
+                                text: invoiceText,
+                                files: files,
+                            });
+                            showFeedback('Tagihan dan gambar QRIS siap dikirim di WhatsApp.', 'ok');
+                        } catch (err) {
+                            if (err && err.name === 'AbortError') return;
+                            showFeedback('Gagal membuka menu Bagikan. Gunakan tombol Kirim Tagihan WA atau Unduh QRIS.', 'warn');
+                        }
+                    });
+                }
+            } catch (e) {
+                // Browser does not support sharing image files.
+            }
+        }
     })();
 </script>
 @endpush

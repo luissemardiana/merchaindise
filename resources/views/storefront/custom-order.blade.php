@@ -6,7 +6,7 @@
 <main class="tw-page-wrap">
     <section class="tw-page-banner tw-reveal" aria-labelledby="custom-page-title">
         <h1 id="custom-page-title">Custom Apparel Order</h1>
-        <p>Konsultasikan kebutuhan jaket himpunan, batik angkatan, kaos acara, atau baju korsa organisasimu langsung dengan tim kami.</p>
+        <p>Konsultasikan kebutuhan jaket himpunan, batik angkatan, kaos acara, atau kemeja korsa organisasimu langsung dengan tim kami.</p>
     </section>
 
     @php
@@ -31,9 +31,9 @@
             ],
             [
                 'key' => 'korsa',
-                'label' => 'Custom Baju Korsa',
+                'label' => 'Custom Kemeja Korsa',
                 'desc' => 'Kemeja korsa atau PDH organisasi dengan pilihan bahan drill, warna, dan bordir komputer.',
-                'image' => asset('assets/images/baju-korsa-studio.jpg'),
+                'image' => asset('assets/images/baju-korsa-studio.jpg') . '?v=' . filemtime(public_path('assets/images/baju-korsa-studio.jpg')),
             ],
         ];
     @endphp

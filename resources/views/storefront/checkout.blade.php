@@ -168,17 +168,39 @@
             <h2>Ringkasan Pesanan</h2>
             <div class="tw-summary-list">
                 @foreach($cart as $item)
-                    <div class="tw-summary-row">
-                        <span>
-                            {{ $item['name'] }} ({{ $item['size_name'] }})
-                            @if(!empty($item['variant'])) &middot; {{ $item['variant'] }} @endif
-                            @if(!empty($item['motif'])) &middot; {{ $item['motif'] }} @endif
-                            &times; {{ $item['quantity'] }}
-                        </span>
-                        <strong>Rp {{ number_format($item['price'] * $item['quantity'], 0, ',', '.') }}</strong>
+                    @php
+                        $thumb = !empty($item['image']) ? $item['image'] : match ($item['slug'] ?? '') {
+                            'varsity-triwear-26' => asset('assets/images/jaket-mba-overview.png'),
+                            'batik-akademia' => asset('assets/images/batik-couple.png'),
+                            'identity-heavy-tee' => asset('assets/images/kaos-mba-studio.jpg'),
+                            'baju-korsa' => asset('assets/images/baju-korsa-overview.jpg'),
+                            default => asset('assets/images/custom-apparel.png'),
+                        };
+                    @endphp
+                    <div class="tw-summary-item">
+                        <div class="tw-summary-item-left">
+                            <img
+                                src="{{ $thumb }}"
+                                alt="{{ $item['name'] }}"
+                                class="tw-summary-thumb"
+                                width="56"
+                                height="56"
+                                loading="lazy"
+                            >
+                            <div class="tw-summary-item-copy">
+                                <span class="tw-summary-item-name">{{ $item['name'] }}</span>
+                                <span class="tw-summary-item-meta">
+                                    Ukuran {{ $item['size_name'] }}
+                                    @if(!empty($item['variant'])) &middot; {{ $item['variant'] }} @endif
+                                    @if(!empty($item['motif'])) &middot; {{ $item['motif'] }} @endif
+                                    &middot; &times;{{ $item['quantity'] }}
+                                </span>
+                            </div>
+                        </div>
+                        <strong class="tw-summary-item-price">Rp {{ number_format($item['price'] * $item['quantity'], 0, ',', '.') }}</strong>
                     </div>
                 @endforeach
-                <div class="tw-summary-row" style="padding-top:10px;border-top:1px solid #efede7;">
+                <div class="tw-summary-row" style="padding-top:12px;border-top:1px solid #efede7;">
                     <span>Subtotal Produk</span>
                     <strong>Rp {{ number_format($total, 0, ',', '.') }}</strong>
                 </div>

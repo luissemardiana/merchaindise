@@ -25,7 +25,9 @@ Route::post('/cart/remove/{key}', [StorefrontController::class, 'removeCartItem'
 Route::get('/checkout', [StorefrontController::class, 'checkout'])->name('checkout');
 Route::post('/checkout', [StorefrontController::class, 'processCheckout'])->name('checkout.process');
 
-Route::get('/custom-order', [StorefrontController::class, 'customOrder'])->name('custom.order');
+// Halaman Custom Order dinonaktifkan sementara — buka komentar baris di bawah untuk mengaktifkan kembali.
+// Route::get('/custom-order', [StorefrontController::class, 'customOrder'])->name('custom.order');
+Route::get('/qris/{bankAccount}', [StorefrontController::class, 'qris'])->name('qris.show');
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::middleware('guest')->group(function (): void {
@@ -49,7 +51,6 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
         Route::post('/payments/{payment}/approve', [PaymentController::class, 'approve'])->name('payments.approve');
         Route::post('/payments/{payment}/reject', [PaymentController::class, 'reject'])->name('payments.reject');
-        Route::put('/payments/{payment}', [PaymentController::class, 'update'])->name('payments.update');
         Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy');
 
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');

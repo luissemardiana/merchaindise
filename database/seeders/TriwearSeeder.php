@@ -52,7 +52,7 @@ class TriwearSeeder extends Seeder
             [
                 'slug' => 'korsa',
                 'name' => 'Korsa',
-                'description' => 'Baju korsa dan PDH organisasi berbahan American Drill yang rapi dan tahan lama.',
+                'description' => 'Kemeja korsa dan PDH organisasi berbahan American Drill yang rapi dan tahan lama.',
                 'image_url' => 'products/baju-korsa-studio.jpg',
             ],
         ];
@@ -81,6 +81,7 @@ class TriwearSeeder extends Seeder
                     'price' => $pData['price'],
                     'stock' => $pData['stock'],
                     'is_featured' => $pData['is_featured'],
+                    'sort_order' => $pData['sort_order'] ?? 100,
                 ]
             );
 

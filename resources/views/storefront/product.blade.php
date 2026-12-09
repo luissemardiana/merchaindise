@@ -5,7 +5,7 @@
         'varsity-triwear-26' => 'Jaket MBA',
         'batik-akademia' => 'Batik Angkatan',
         'identity-heavy-tee' => 'Kaos MBA',
-        'baju-korsa' => 'Baju Korsa',
+        'baju-korsa' => 'Kemeja Korsa',
         default => $product->name,
     };
     $mainImg = $product->images->first()?->resolved_url ?? match ($product->slug) {
@@ -35,30 +35,52 @@
     <div class="tw-product-layout">
         <div class="tw-gallery-stage tw-reveal">
             <div class="tw-gallery-main">
-                <button
-                    type="button"
-                    id="mobile-img-preview-btn"
-                    class="tw-gallery-preview-trigger"
-                    aria-label="Perbesar preview foto {{ $displayName }}"
-                >
-                    <img
-                        id="main-product-img"
-                        src="{{ $mainImg }}"
-                        alt="{{ $displayName }}"
-                        width="720"
-                        height="780"
-                        fetchpriority="high"
+                <div id="product-gallery-carousel" class="tw-swipe-carousel" data-swipe-carousel>
+                    <div class="tw-swipe-track" data-swipe-track tabindex="0" aria-label="Galeri foto {{ $displayName }}">
+                        @foreach($galleryImages as $idx => $img)
+                            <div class="tw-swipe-slide" data-swipe-slide>
+                                <img
+                                    @if($idx === 0) id="main-product-img" @endif
+                                    src="{{ $img['url'] }}"
+                                    alt="{{ $img['alt'] }}"
+                                    width="1024"
+                                    height="1024"
+                                    draggable="false"
+                                    @if($idx === 0) fetchpriority="high" @else loading="lazy" @endif
+                                >
+                            </div>
+                        @endforeach
+                    </div>
+
+                    @if($galleryImages->count() > 1)
+                        <button type="button" class="tw-swipe-arrow tw-swipe-arrow--prev" data-swipe-prev aria-label="Foto sebelumnya">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                        </button>
+                        <button type="button" class="tw-swipe-arrow tw-swipe-arrow--next" data-swipe-next aria-label="Foto berikutnya">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+                        <div class="tw-swipe-dots" aria-label="Indikator foto">
+                            @foreach($galleryImages as $idx => $img)
+                                <button type="button" class="tw-swipe-dot {{ $idx === 0 ? 'is-active' : '' }}" data-swipe-dot="{{ $idx }}" aria-label="Tampilkan {{ $img['alt'] }}" aria-pressed="{{ $idx === 0 ? 'true' : 'false' }}"></button>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <button
+                        type="button"
+                        id="mobile-img-preview-btn"
+                        class="tw-gallery-zoom-btn"
+                        aria-label="Perbesar preview foto {{ $displayName }}"
                     >
-                    <span class="tw-mobile-zoom-hint" aria-hidden="true">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="11" cy="11" r="7"/>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                             <line x1="11" y1="8" x2="11" y2="14"/>
                             <line x1="8" y1="11" x2="14" y2="11"/>
                         </svg>
                         <span>Perbesar</span>
-                    </span>
-                </button>
+                    </button>
+                </div>
             </div>
 
             @if($galleryImages->count() > 1)
@@ -371,26 +393,37 @@
         }
 
         const mainImg = document.getElementById('main-product-img');
+        const galleryCarousel = document.getElementById('product-gallery-carousel');
         const thumbBtns = Array.from(document.querySelectorAll('[data-thumb-src]'));
         const galleryItems = @json($galleryImages);
         let activeImageIndex = 0;
 
-        function selectGalleryIndex(idx) {
-            if (!galleryItems.length) return;
+        function syncThumbUi(idx) {
             activeImageIndex = ((idx % galleryItems.length) + galleryItems.length) % galleryItems.length;
-            const current = galleryItems[activeImageIndex];
-            if (mainImg && current) {
-                mainImg.src = current.url;
-                mainImg.alt = current.alt;
-            }
             thumbBtns.forEach(function (b, bIdx) {
                 b.classList.toggle('is-active', bIdx === activeImageIndex);
             });
         }
 
+        function selectGalleryIndex(idx, syncCarousel) {
+            if (!galleryItems.length) return;
+            syncThumbUi(idx);
+            if (syncCarousel !== false && galleryCarousel && typeof galleryCarousel._goToSlide === 'function') {
+                galleryCarousel._goToSlide(activeImageIndex);
+            }
+        }
+
+        if (galleryCarousel) {
+            galleryCarousel.addEventListener('tw:slidechange', function (e) {
+                if (e.detail && typeof e.detail.index === 'number') {
+                    syncThumbUi(e.detail.index);
+                }
+            });
+        }
+
         thumbBtns.forEach(function (btn, idx) {
             btn.addEventListener('click', function () {
-                selectGalleryIndex(idx);
+                selectGalleryIndex(idx, true);
             });
         });
 
