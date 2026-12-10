@@ -22,13 +22,19 @@ trait HasResolvedImageUrl
         }
 
         $relative = ltrim($this->image_url, '/');
-        $url = asset('storage/' . $relative);
         $fullPath = storage_path('app/public/' . $relative);
 
         if (is_file($fullPath)) {
-            $url .= '?v=' . filemtime($fullPath);
+            return asset('storage/' . $relative) . '?v=' . filemtime($fullPath);
         }
 
-        return $url;
+        $assetFallback = 'assets/images/' . basename($relative);
+        $assetPath = public_path($assetFallback);
+
+        if (is_file($assetPath)) {
+            return asset($assetFallback) . '?v=' . filemtime($assetPath);
+        }
+
+        return asset('storage/' . $relative);
     }
 }

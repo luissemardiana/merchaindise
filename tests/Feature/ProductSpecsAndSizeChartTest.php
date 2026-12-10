@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ProductImage;
 use Database\Seeders\TriwearSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -108,5 +109,14 @@ class ProductSpecsAndSizeChartTest extends TestCase
             ->assertSee('American Drill Grade A (Blue Navy)')
             ->assertSee('Lengan Panjang')
             ->assertSee('Lengan Pendek');
+    }
+
+    public function test_product_image_falls_back_to_public_asset_when_storage_file_is_missing(): void
+    {
+        $missing = new ProductImage(['image_url' => 'products/missing-dir/baju-korsa-studio.jpg']);
+        $resolved = $missing->resolved_url;
+
+        $this->assertNotNull($resolved);
+        $this->assertStringContainsString('/assets/images/baju-korsa-studio.jpg?v=', $resolved);
     }
 }

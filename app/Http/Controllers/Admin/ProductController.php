@@ -185,10 +185,17 @@ class ProductController extends Controller
         if (! empty($deleteIds)) {
             $toDelete = $product->images()->whereIn('id', $deleteIds)->get();
             foreach ($toDelete as $img) {
-                if ($img->image_url && ! str_starts_with($img->image_url, 'http') && ! str_starts_with($img->image_url, '/')) {
-                    Storage::disk('public')->delete($img->image_url);
-                }
+                $oldPath = $img->image_url;
                 $img->delete();
+                if (
+                    $oldPath
+                    && ! str_starts_with($oldPath, 'http')
+                    && ! str_starts_with($oldPath, '/')
+                    && ProductImage::where('image_url', $oldPath)->doesntExist()
+                    && Category::where('image_url', $oldPath)->doesntExist()
+                ) {
+                    Storage::disk('public')->delete($oldPath);
+                }
             }
         }
 
