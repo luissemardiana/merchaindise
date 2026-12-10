@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\ProductImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -66,7 +67,13 @@ class CategoryController extends Controller
         ];
 
         if ($request->hasFile('image')) {
-            if ($category->image_url && ! str_starts_with($category->image_url, 'http') && ! str_starts_with($category->image_url, '/')) {
+            if (
+                $category->image_url
+                && ! str_starts_with($category->image_url, 'http')
+                && ! str_starts_with($category->image_url, '/')
+                && ProductImage::where('image_url', $category->image_url)->doesntExist()
+                && Category::where('id', '!=', $category->id)->where('image_url', $category->image_url)->doesntExist()
+            ) {
                 Storage::disk('public')->delete($category->image_url);
             }
             $data['image_url'] = $request->file('image')->store('categories', 'public');
